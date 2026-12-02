@@ -1,0 +1,44 @@
+{
+ "date": "2026-12-03",
+ "source": "rules",
+ "model": null,
+ "journal": null,
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "smell… food.",
+    "other one near."
+   ],
+   "focus": "smell… food.",
+   "intentions": null,
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "other one near."
+   ],
+   "focus": "other one near.",
+   "intentions": null,
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "smell… food.",
+    "dry. water.",
+    "night. move."
+   ],
+   "focus": "smell… food.",
+   "intentions": null,
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "smell… food.",
+    "other one near."
+   ],
+   "focus": "smell… food.",
+   "intentions": null,
+   "idea": null
+  }
+ }
+}
