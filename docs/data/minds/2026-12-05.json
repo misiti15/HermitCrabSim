@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-05",
+ "source": "rules",
+ "model": null,
+ "journal": null,
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "click. click."
+   ],
+   "focus": "click. click.",
+   "intentions": null,
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "click. click."
+   ],
+   "focus": "click. click.",
+   "intentions": null,
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "dry. water.",
+    "moss. soft."
+   ],
+   "focus": "dry. water.",
+   "intentions": null,
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "moss. soft."
+   ],
+   "focus": "moss. soft.",
+   "intentions": null,
+   "idea": null
+  }
+ }
+}
