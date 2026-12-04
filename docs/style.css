@@ -172,3 +172,9 @@ td.mono { font-size: 0.85rem; }
 .tooltip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 4px 14px rgba(0,0,0,0.15); max-width: 260px; }
 
 @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
+/* hover definitions */
+[data-tip] { cursor: help; }
+button[data-tip], input[data-tip], select[data-tip], .ctl[data-tip] { cursor: pointer; }
+.facts [data-tip], .bars [data-tip], .crab p [data-tip] { text-decoration: underline dotted; text-decoration-color: var(--ink-2); text-underline-offset: 3px; }
+.tooltip { line-height: 1.4; }

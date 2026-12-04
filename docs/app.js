@@ -15,6 +15,37 @@ const S = {
   view: '3d', v3: null,
 };
 const $ = (id) => document.getElementById(id);
+// Remember the viewer's replay choice between visits (this browser only).
+const PREF_KEY = 'crabsim.view.v1';
+const loadPref = () => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); } catch { return null; } };
+function savePref() {
+  try { localStorage.setItem(PREF_KEY, JSON.stringify({ speed: S.speed, mode: S.mode, date: S.date, t: S.t, savedAt: Date.now() })); } catch { /* storage unavailable */ }
+}
+const TIPS = {
+  Shell: 'The shell this crab lives in right now: its kind and how wide its opening is. Crabs swap shells as they grow.',
+  'Body size': 'How big the crab itself is, without its shell. It grows a little at each molt.',
+  Sex: 'Unknown until something in the simulation shows it, just like the real crabs.',
+  Molts: 'How many times this crab has shed its whole skin to grow.',
+  'Molt state': 'Before molting a crab gets ready, then hides under the sand for days or weeks while its new skin hardens.',
+  'Words known': 'How many crab-invented words this crab understands.',
+  Boldness: 'How brave it is about open spaces and new things.',
+  Sociability: 'How much it likes being near the other crabs.',
+  Curiosity: 'How much it wants to explore and try new things.',
+  Aggression: 'How likely it is to push, fight or steal a shell.',
+  Patience: 'How long it sticks with one thing before moving on.',
+  Playfulness: 'How often it does things just for fun.',
+  'Claw control': 'How finely it can use its claws. Grows with digging and building.',
+  'Voice range': 'How many different sounds it can make. Grows with talking.',
+  'Upright stance': 'How much it can stand up tall. Grows with climbing.',
+  'Abdomen armour': 'How hard its soft rear body has become. Very high armour might one day mean it needs no shell.',
+  Restlessness: 'How bored it is with the tank it knows. Very restless crabs look for ways out.',
+  'Closest to': 'Its strongest friendships. Higher numbers mean closer bonds; negative numbers mean they don\'t get along.',
+  stage: 'Stage of mind. Every crab starts Sensory, reacting to smell, touch and warmth. Stages rise slowly with experience and time with the others: Sensory, Associative, Social learner, Proto-linguistic, Tool & plan, Symbolic, Reflective, Philosophical, Uncharted.',
+  cap: 'An ability this crab has worked out or learned from another crab.',
+  discovery: 'Something no crab knew before: an original discovery.',
+  self: 'What this crab calls itself, in its own sounds.',
+};
+const tipAttr = (k) => (TIPS[k] ? ` data-tip="${TIPS[k].replace(/"/g, '&quot;')}"` : '');
 const canvas = $('tank');
 const ctx = canvas.getContext('2d');
 
@@ -60,6 +91,7 @@ async function init() {
   const sel = $('daySelect');
   for (const d of [...S.index.days].reverse()) sel.append(new Option(`Day ${d.day} · ${d.date}`, d.date));
   goLive();
+  restorePref();
   wire();
   renderPanels();
   renderCrabBar();
@@ -95,11 +127,69 @@ function goReplay(date, t) {
   $('banner').hidden = true;
 }
 
+// Bring back this viewer's speed, and if they left a replay running, carry it
+// forward as if it had kept playing while they were away.
+function restorePref() {
+  const p = loadPref();
+  if (!p) return;
+  if ([1, 10, 60, 300, 1200].includes(p.speed)) S.speed = p.speed;
+  if (p.mode !== 'replay' || !S.index.days.some((d) => d.date === p.date)) return;
+  let i = S.index.days.findIndex((d) => d.date === p.date);
+  let t = p.t + Math.max(0, (Date.now() - p.savedAt) / 1000) * S.speed;
+  while (t >= DAY && i < S.index.days.length - 1) { t -= DAY; i++; }
+  const date = S.index.days[i].date;
+  const nowDate = todayUTC();
+  if (t >= DAY || date > nowDate || (date === nowDate && t >= secsUTC())) return; // caught up with the present: stay live
+  goReplay(date, t);
+  const b = $('banner'); b.hidden = false;
+  b.textContent = `Your replay kept playing at ${S.speed}× while you were away. Press Live to see the tank right now.`;
+  setTimeout(() => { b.hidden = true; }, 8000);
+}
+
+// Hover (or long-press on touch screens) anything with a dotted underline or a
+// data-tip to see what it means.
+function wireTips() {
+  const tip = $('tooltip');
+  let cur = null, press = null;
+  const show = (el, x, y) => {
+    cur = el; tip.textContent = el.dataset.tip; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 12)) + 'px';
+    tip.style.top = (y + 18 + r.height > innerHeight ? y - r.height - 12 : y + 18) + 'px';
+  };
+  const hide = () => { cur = null; tip.hidden = true; };
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest('[data-tip]');
+    if (el && el !== cur) { const r = el.getBoundingClientRect(); show(el, Math.max(r.left, Math.min(e.clientX, r.right)), r.bottom - 14); }
+    else if (!el && cur) hide();
+  });
+  document.addEventListener('pointerdown', (e) => {
+    clearTimeout(press);
+    if (e.pointerType === 'mouse') { hide(); return; }
+    const el = e.target.closest('[data-tip]');
+    if (!el) { hide(); return; }
+    press = setTimeout(() => show(el, e.clientX, e.clientY), 450);
+  });
+  document.addEventListener('pointerup', () => clearTimeout(press));
+  document.addEventListener('pointercancel', () => clearTimeout(press));
+  addEventListener('scroll', hide, { passive: true });
+  document.addEventListener('focusin', (e) => {
+    const el = e.target.closest('[data-tip]');
+    if (el && e.target.matches(':focus-visible')) { const r = el.getBoundingClientRect(); show(el, r.left, r.bottom - 14); }
+  });
+  document.addEventListener('focusout', hide);
+}
+
 function wire() {
-  $('liveBtn').onclick = () => { goLive(); renderPanels(); };
+  $('liveBtn').onclick = () => { goLive(); savePref(); renderPanels(); };
+  addEventListener('pagehide', savePref);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePref(); });
+  setInterval(() => { if (S.mode === 'replay') savePref(); }, 5000);
+  wireTips();
   $('daySelect').onchange = (e) => { goReplay(e.target.value, S.t); renderPanels(); };
   $('speedSelect').value = String(S.speed);
-  $('speedSelect').onchange = (e) => { S.speed = Number(e.target.value); if (S.mode === 'live') goReplay(S.date, S.t); };
+  $('speedSelect').onchange = (e) => { S.speed = Number(e.target.value); if (S.mode === 'live') goReplay(S.date, S.t); savePref(); };
   $('scrub').oninput = (e) => { goReplay(S.date, Number(e.target.value)); };
   $('glossToggle').onchange = (e) => { S.gloss = e.target.checked; };
   document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
@@ -576,18 +666,18 @@ function crabCard(c) {
   const rels = Object.entries(c.relations).filter(([id]) => S.world.crabs.find((x) => x.id === id)?.alive).sort((a, b) => b[1] - a[1]);
   const sex = c.sex.revealed ? (c.sex.value === 'F' ? 'Female' : 'Male') : 'Unknown';
   const molt = { none: '—', pre: 'Preparing to molt', buried: `Buried, molting (day ${c.molt.daysIn})`, post: 'Freshly molted, soft' }[c.molt.stage];
-  const bar = (label, v) => `<span>${label}</span><span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
+  const bar = (label, v) => `<span${tipAttr(label)}>${label}</span><span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
   const selfName = c.mind.lexicon['NAME:' + c.id]?.form;
   return `<article class="crab ${S.selected === c.id ? 'sel' : ''}" data-crab="${c.id}">
-    <div class="crab-head"><span class="swatch" style="background:${S.colors[c.id]}"></span><h3>${esc(c.name)}</h3>${selfName ? `<span class="cn" title="What this crab calls itself">“${esc(selfName)}”</span>` : ''}<span class="doing" id="doing-${c.id}"></span></div>
-    <div><span class="pill stage">${stageOf(c.mind.neuro)} mind</span>${caps.map((k) => `<span class="pill">${esc(k)}</span>`).join('')}${discoveries.map((k) => `<span class="pill" title="An original discovery">✦ ${esc(k)}</span>`).join('')}</div>
+    <div class="crab-head"><span class="swatch" style="background:${S.colors[c.id]}"></span><h3>${esc(c.name)}</h3>${selfName ? `<span class="cn"${tipAttr('self')}>“${esc(selfName)}”</span>` : ''}<span class="doing" id="doing-${c.id}"></span></div>
+    <div><span class="pill stage"${tipAttr('stage')}>${stageOf(c.mind.neuro)} mind</span>${caps.map((k) => `<span class="pill"${tipAttr('cap')}>${esc(k)}</span>`).join('')}${discoveries.map((k) => `<span class="pill"${tipAttr('discovery')}>✦ ${esc(k)}</span>`).join('')}</div>
     <div class="facts">
-      <div><span>Shell</span><span>${c.shell ? `${esc(c.shell.type.replace('-', ' '))} · ${c.shell.size.toFixed(1)} cm` : 'None (armoured)'}</span></div>
-      <div><span>Body size</span><span class="mono">${c.body.size.toFixed(2)} cm</span></div>
-      <div><span>Sex</span><span>${sex}</span></div>
-      <div><span>Molts</span><span class="mono">${c.molt.count}</span></div>
-      <div><span>Molt state</span><span>${molt}</span></div>
-      <div><span>Words known</span><span class="mono">${Object.keys(c.mind.lexicon).filter((k) => !k.startsWith('NAME:')).length}</span></div>
+      <div><span${tipAttr('Shell')}>Shell</span><span>${c.shell ? `${esc(c.shell.type.replace('-', ' '))} · ${c.shell.size.toFixed(1)} cm` : 'None (armoured)'}</span></div>
+      <div><span${tipAttr('Body size')}>Body size</span><span class="mono">${c.body.size.toFixed(2)} cm</span></div>
+      <div><span${tipAttr('Sex')}>Sex</span><span>${sex}</span></div>
+      <div><span${tipAttr('Molts')}>Molts</span><span class="mono">${c.molt.count}</span></div>
+      <div><span${tipAttr('Molt state')}>Molt state</span><span>${molt}</span></div>
+      <div><span${tipAttr('Words known')}>Words known</span><span class="mono">${Object.keys(c.mind.lexicon).filter((k) => !k.startsWith('NAME:')).length}</span></div>
     </div>
     ${c.mind.thoughts?.length ? `<div class="thoughts">${c.mind.thoughts.slice(0, 3).map((t) => `<p>“${esc(t)}”</p>`).join('')}</div>` : ''}
     <details><summary>Temperament, body & bonds</summary>
@@ -595,7 +685,7 @@ function crabCard(c) {
         ${bar('Boldness', c.genome.boldness)}${bar('Sociability', c.genome.sociability)}${bar('Curiosity', c.genome.curiosity)}${bar('Aggression', c.genome.aggression)}${bar('Patience', c.genome.patience)}${bar('Playfulness', c.genome.playfulness)}
         ${bar('Claw control', c.body.dexterity)}${bar('Voice range', c.body.voice)}${bar('Upright stance', c.body.posture)}${bar('Abdomen armour', c.body.armor)}${bar('Restlessness', c.mind.restlessness)}
       </div>
-      <p style="font-size:.82rem;margin:8px 0 0">Closest to: ${rels.slice(0, 3).map(([id, v]) => `${esc(named(id))} <span class="muted mono">${v >= 0 ? '+' : ''}${v.toFixed(2)}</span>`).join(', ') || '—'}</p>
+      <p style="font-size:.82rem;margin:8px 0 0"><span${tipAttr('Closest to')}>Closest to</span>: ${rels.slice(0, 3).map(([id, v]) => `${esc(named(id))} <span class="muted mono">${v >= 0 ? '+' : ''}${v.toFixed(2)}</span>`).join(', ') || '—'}</p>
       ${c.mind.memories.length ? `<p style="font-size:.82rem;margin:6px 0 0"><span class="muted">Remembers:</span> ${c.mind.memories.slice(0, 4).map((m) => esc(m.text)).join('; ')}</p>` : ''}
     </details>
   </article>`;
@@ -639,7 +729,7 @@ function renderJournal() {
   </div>`).join('');
   el.querySelectorAll('.entry').forEach((en) => {
     const [notes, watch] = en.querySelectorAll('button');
-    watch.onclick = () => { goReplay(en.dataset.date, 0); $('speedSelect').value = '1200'; S.speed = 1200; };
+    watch.onclick = () => { goReplay(en.dataset.date, 0); $('speedSelect').value = '1200'; S.speed = 1200; savePref(); };
     notes.onclick = async () => {
       const box = en.querySelector('.narr');
       if (!box.hidden) { box.hidden = true; return; }

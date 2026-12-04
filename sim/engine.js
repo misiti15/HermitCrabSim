@@ -728,9 +728,10 @@ export function simulateDay(worldIn, date, minds = null) {
     const pairs = [];
     for (const a of living) for (const [bid, n] of Object.entries(a._day.met)) if (a.id < bid) pairs.push([a.id, bid, n + (crabsById[bid]?._day?.met?.[a.id] ?? 0)]);
     pairs.sort((x, y) => y[2] - x[2]);
-    if (pairs[0] && pairs[0][2] >= 8) add(5 + Math.min(3, pairs[0][2] / 10), `${nm(pairs[0][0])} and ${nm(pairs[0][1])} kept finding each other, bumping antennae ${pairs[0][2]} times.`, pairs[0].slice(0, 2));
-    const pile = living.filter((c) => (c._day.mins.social || 0) > 60);
-    if (pile.length >= 3) add(6, `${pile.map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} piled up together for a while, the way hermit crabs do.`, pile.map((c) => c.id));
+    if (pairs[0] && pairs[0][2] >= 8) add(Math.min(8, 3 + 6 * (pairs[0][2] / Math.max(1, pairs[1]?.[2] ?? 1) - 1)), `${nm(pairs[0][0])} and ${nm(pairs[0][1])} kept finding each other, bumping antennae ${pairs[0][2]} times.`, pairs[0].slice(0, 2));
+    const pile = living.filter((c) => (c._day.mins.social || 0) > 150);
+    if (pile.length >= 3) add(3 + pile.length * 0.5, `${pile.map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} piled up together for a while, the way hermit crabs do.`, pile.map((c) => c.id));
+    const meanExplored = living.reduce((n, c) => n + c._day.explored, 0) / Math.max(1, living.length) || 1;
     for (const c of living) {
       const d = c._day;
       if (c.molt.stage === 'buried') { add(6, `${c.name} stayed buried under the sand all day, molting.`, [c.id]); continue; }
@@ -741,7 +742,7 @@ export function simulateDay(worldIn, date, minds = null) {
         if (act === 'climb' && m >= 15) add(4.5 + m / 30, `${c.name} spent ${dur(m)} climbing ${where.replace(/^(at|on|in|by|near) /, '')}.`, [c.id], 'climb');
       }
       if (d.dug >= 60) add(4 + d.dug / 120, `${c.name} dug in the sand for ${dur(d.dug)}.`, [c.id], 'dig');
-      if (d.explored >= 350) add(3.5 + d.explored / 600, `${c.name} was the night's wanderer, covering about ${(d.explored / 100).toFixed(1)} m of sand.`, [c.id], 'wander');
+      if (d.explored >= 350) add(Math.min(7, 2 + 8 * (d.explored / meanExplored - 1)), `${c.name} was the night's wanderer, covering about ${(d.explored / 100).toFixed(1)} m of sand.`, [c.id], 'wander');
       if ((d.mins.bask || 0) >= 120) add(3, `${c.name} soaked up the heat lamp for ${dur(d.mins.bask)}.`, [c.id], 'bask');
       if (d.drank >= 4) add(3, `${c.name} went to the water dish ${d.drank} times to drink and wet its gills.`, [c.id], 'drink');
       if (d.eaten >= 4) add(2.8, `${c.name} snacked at the pellet pile ${d.eaten} times.`, [c.id], 'eat');

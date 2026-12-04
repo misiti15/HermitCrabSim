@@ -19,7 +19,7 @@
   </div>
   <div class="clock" aria-live="polite">
     <span class="live-dot" id="liveDot"></span>
-    <span id="clockMode">Live</span>
+    <span id="clockMode" data-tip="Live means you are seeing the tank as it is right now. Replay means you are watching a recording of another moment.">Live</span>
     <span class="mono" id="clockText">--:--</span>
   </div>
 </header>
@@ -31,12 +31,12 @@
       <div class="view3d" id="view3d">
         <div class="overlay" id="overlay"></div>
         <div class="camrow" role="group" aria-label="Camera">
-          <button type="button" data-cam="front" class="on">Front</button>
-          <button type="button" data-cam="top">Top</button>
-          <button type="button" data-cam="tour">Tour</button>
-          <button type="button" data-cam="follow">Follow</button>
-          <button type="button" data-cam="eye">Crab's eye</button>
-          <button type="button" data-cam="map">Map</button>
+          <button type="button" data-cam="front" class="on" data-tip="Look through the front glass, like standing at the tank.">Front</button>
+          <button type="button" data-cam="top" data-tip="Look straight down through the lid.">Top</button>
+          <button type="button" data-cam="tour" data-tip="The camera slowly circles the tank by itself.">Tour</button>
+          <button type="button" data-cam="follow" data-tip="The camera stays with one crab. Tap a crab, or its name below, to choose which.">Follow</button>
+          <button type="button" data-cam="eye" data-tip="See the tank from down on the sand, at crab height.">Crab's eye</button>
+          <button type="button" data-cam="map" data-tip="A simple flat map from above. Easiest way to see where everyone is.">Map</button>
         </div>
         <p class="hint" id="hint">Drag to look around · pinch or scroll to zoom · tap a crab to follow it</p>
       </div>
@@ -45,11 +45,11 @@
     </div>
     <div class="crabbar" id="crabbar" aria-label="The crabs"></div>
     <div class="controls">
-      <button id="liveBtn" class="chip on" type="button">Live</button>
-      <label class="ctl">Day
+      <button id="liveBtn" class="chip on" type="button" data-tip="Jump back to right now. Live always plays in real time, and everyone watching sees the same moment.">Live</button>
+      <label class="ctl" data-tip="Choose a day to watch. Day 0 is the first day of the simulation, 25 Nov 2026. Choosing a day starts a replay.">Day
         <select id="daySelect"></select>
       </label>
-      <label class="ctl" title="Replay speed. Live is always real time; picking a speed switches to replay.">Speed
+      <label class="ctl" data-tip="How fast a replay plays. 1× is real time; 1200× shows a whole day in 72 seconds. Picking a speed starts a replay (Live is always real time). Your speed is remembered, and the replay keeps playing at that speed while you are away.">Speed
         <select id="speedSelect">
           <option value="1">1× · real time</option>
           <option value="10">10× · day in 2.4 h</option>
@@ -58,19 +58,19 @@
           <option value="1200">1200× · day in 72 s</option>
         </select>
       </label>
-      <input id="scrub" type="range" min="0" max="86399" step="60" aria-label="Time of day">
-      <label class="ctl tog"><input type="checkbox" id="glossToggle" checked> Translate speech</label>
+      <input id="scrub" type="range" min="0" max="86399" step="60" aria-label="Time of day" data-tip="Time of day. Drag to jump to any moment of the chosen day (this starts a replay).">
+      <label class="ctl tog" data-tip="The crabs speak in their own made-up sounds. With this on, you also see what each sound means."><input type="checkbox" id="glossToggle" checked> Translate speech</label>
     </div>
     <ol class="feed" id="feed" aria-label="What just happened"></ol>
   </section>
 
   <aside class="panel">
     <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="colony" class="on" type="button">Colony</button>
-      <button role="tab" data-tab="journal" type="button">Journal</button>
-      <button role="tab" data-tab="language" type="button">Language</button>
-      <button role="tab" data-tab="growth" type="button">Growth</button>
-      <button role="tab" data-tab="about" type="button">About</button>
+      <button role="tab" data-tab="colony" class="on" type="button" data-tip="Each crab: its shell, size, mind, personality and friends.">Colony</button>
+      <button role="tab" data-tab="journal" type="button" data-tip="A diary of every day so far, with a button to watch any day.">Journal</button>
+      <button role="tab" data-tab="language" type="button" data-tip="Every word the crabs have invented, and who uses it.">Language</button>
+      <button role="tab" data-tab="growth" type="button" data-tip="Charts of how each crab's mind and body have grown over time.">Growth</button>
+      <button role="tab" data-tab="about" type="button" data-tip="What this project is and how it works.">About</button>
     </nav>
     <div class="tabpane" id="pane-colony"></div>
     <div class="tabpane" id="pane-journal" hidden></div>
