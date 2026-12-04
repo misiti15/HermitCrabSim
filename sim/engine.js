@@ -11,7 +11,7 @@ import { CAPABILITIES, CAP_BY_ID, stageOf, annexTank } from './world.js';
 import { converse, ensureSelfName, sharedLexicon } from './language.js';
 import { newCrab } from './genesis.js';
 
-export const ENGINE_VERSION = 1;
+export const ENGINE_VERSION = 2; // v2: descriptive daily headlines & highlights (no change to behaviour)
 const DAY = 86400;
 
 // ---------------------------------------------------------------- time ----
@@ -89,7 +89,7 @@ export function simulateDay(worldIn, date, minds = null) {
     c._kf = [[0, round(c.pos.x), round(c.pos.y), c.molt.stage === 'buried' ? 'molt' : 'rest']];
     c._t = rng.range(0, 600);
     c._last = 0;
-    c._day = { newCells: 0, social: 0, talks: 0, problem: 0, eaten: 0, drank: 0, climbed: 0, dug: 0, built: 0, explored: 0, met: {} , fights: 0, tanksVisited: new Set([c.tank]) };
+    c._day = { newCells: 0, social: 0, talks: 0, problem: 0, eaten: 0, drank: 0, climbed: 0, dug: 0, built: 0, explored: 0, met: {} , fights: 0, tanksVisited: new Set([c.tank]), mins: {}, spots: {}, inspected: 0, swapped: 0 };
     c._act = 'rest';
     c._startTank = c.tank;
   }
@@ -230,6 +230,12 @@ export function simulateDay(worldIn, date, minds = null) {
 
   function applyArrival(c, act, t, stay, tank, link) {
     const mins = stay / 60;
+    // bookkeeping for the day's highlights (no effect on behaviour)
+    c._day.mins[act] = (c._day.mins[act] || 0) + mins;
+    const spot = tank.objects.find((o) => o.r && o.kind !== 'heat-lamp' && Math.hypot(o.x - c.pos.x, o.y - c.pos.y) < o.r + 1.5);
+    const spotName = act === 'bask' ? 'under the heat lamp' : spot ? spotPhrase(spot) : act === 'climb' && (c.pos.x < 3 || c.pos.x > tank.w - 3) ? 'up the glass' : null;
+    if (spotName) { const k = act + '|' + spotName; c._day.spots[k] = (c._day.spots[k] || 0) + mins; }
+    if (act === 'shell') c._day.inspected++;
     switch (act) {
       case 'eat': c.needs.hunger = 0; c._day.eaten++; break;
       case 'drink': c.needs.thirst = 0; c.needs.humidity = 1; c._day.drank++; break;
@@ -313,7 +319,7 @@ export function simulateDay(worldIn, date, minds = null) {
       c.shell = { type: nearest.type, size: nearest.size };
       tank.shells = tank.shells.filter((s) => s !== nearest);
       if (old) tank.shells.push({ id: `sh-${dayIndex}-${c.id}-${rng.int(0, 1e6)}`, type: old.type, size: old.size, x: round(c.pos.x + 1.5), y: round(c.pos.y) });
-      c.stats.shellSwaps++;
+      c.stats.shellSwaps++; c._day.swapped++;
       events.push({ type: 'shell-swap', crab: c.id, t, text: `${c.name} tried on a ${nearest.type} shell and moved in${old ? `, leaving the ${old.type} behind` : ''}.` });
       remember(c, dayIndex, `found a better ${nearest.type} shell`, 0.6);
       // Vacancy chain: others may now inspect the shell left behind
@@ -409,6 +415,7 @@ export function simulateDay(worldIn, date, minds = null) {
     thoughts: placeThoughts(),
     events: events.map(({ minor, ...e }) => ({ ...e, minor: !!minor })),
     headline: headline(),
+    highlights: highlights().map((h) => h.text),
     narration: minds?.journal ?? null,
     mindsSource: minds?.source ?? 'none',
   };
@@ -700,14 +707,77 @@ export function simulateDay(worldIn, date, minds = null) {
     return out.sort((a, b) => a.t - b.t);
   }
 
+  // What actually happened today, in plain words, ranked by how interesting it is.
+  function highlights() {
+    if (highlights.cache) return highlights.cache;
+    const hr = rng.fork('highlights');
+    const facts = [];
+    const add = (score, text, crabs = [], kind = text) => facts.push({ score: score * (0.85 + 0.3 * hr.next()), text, crabs, kind });
+    const nm = (id) => crabsById[id]?.name ?? id;
+    for (const e of events) {
+      if (e.major) continue;
+      if (e.type === 'shell-swap' || e.type === 'shell-fight') add(9, e.text, [e.crab, e.other].filter(Boolean));
+      if (e.type === 'molt') add(8, e.text, [e.crab]);
+      if (e.type === 'breakthrough') add(8.5, e.text, [e.crab]);
+    }
+    const invented = events.filter((e) => e.type === 'word-invented');
+    if (invented.length) { const e = invented[0]; add(7, `${nm(e.crab)} made up a new sound for "${e.meaning.toLowerCase()}": "${e.form}".`, [e.crab]); }
+    const learned = events.filter((e) => e.type === 'word-learned');
+    if (learned.length) { const e = learned[0]; add(7.5, `${nm(e.crab)} picked up ${nm(e.from)}'s word "${e.form}" (${e.meaning.toLowerCase()}).`, [e.crab, e.from]); }
+    // pairs who kept meeting
+    const pairs = [];
+    for (const a of living) for (const [bid, n] of Object.entries(a._day.met)) if (a.id < bid) pairs.push([a.id, bid, n + (crabsById[bid]?._day?.met?.[a.id] ?? 0)]);
+    pairs.sort((x, y) => y[2] - x[2]);
+    if (pairs[0] && pairs[0][2] >= 8) add(5 + Math.min(3, pairs[0][2] / 10), `${nm(pairs[0][0])} and ${nm(pairs[0][1])} kept finding each other, bumping antennae ${pairs[0][2]} times.`, pairs[0].slice(0, 2));
+    const pile = living.filter((c) => (c._day.mins.social || 0) > 60);
+    if (pile.length >= 3) add(6, `${pile.map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} piled up together for a while, the way hermit crabs do.`, pile.map((c) => c.id));
+    for (const c of living) {
+      const d = c._day;
+      if (c.molt.stage === 'buried') { add(6, `${c.name} stayed buried under the sand all day, molting.`, [c.id]); continue; }
+      const top = Object.entries(d.spots).sort((a, b) => b[1] - a[1])[0];
+      if (top) {
+        const [k, m] = top; const [act, where] = k.split('|');
+        if (act === 'rest' && m >= 240) add(3.5 + m / 400, `${c.name} spent ${dur(m)} tucked ${where}.`, [c.id], 'rest');
+        if (act === 'climb' && m >= 15) add(4.5 + m / 30, `${c.name} spent ${dur(m)} climbing ${where.replace(/^(at|on|in|by|near) /, '')}.`, [c.id], 'climb');
+      }
+      if (d.dug >= 60) add(4 + d.dug / 120, `${c.name} dug in the sand for ${dur(d.dug)}.`, [c.id], 'dig');
+      if (d.explored >= 350) add(3.5 + d.explored / 600, `${c.name} was the night's wanderer, covering about ${(d.explored / 100).toFixed(1)} m of sand.`, [c.id], 'wander');
+      if ((d.mins.bask || 0) >= 120) add(3, `${c.name} soaked up the heat lamp for ${dur(d.mins.bask)}.`, [c.id], 'bask');
+      if (d.drank >= 4) add(3, `${c.name} went to the water dish ${d.drank} times to drink and wet its gills.`, [c.id], 'drink');
+      if (d.eaten >= 4) add(2.8, `${c.name} snacked at the pellet pile ${d.eaten} times.`, [c.id], 'eat');
+      if (d.inspected >= 3 && !d.swapped) add(5, `${c.name} checked out the spare shells ${d.inspected} times but didn't move in.`, [c.id], 'shellcheck');
+      if (d.social === 0) add(4, `${c.name} kept to itself all day.`, [c.id], 'alone');
+    }
+    if (speech.length) add(1, `${speech.length} chirps and clicks were overheard.`);
+    facts.sort((a, b) => b.score - a.score);
+    // prefer variety: don't let one crab take every highlight
+    const out = [], used = {}, kinds = new Set();
+    for (const f of facts) {
+      if (kinds.has(f.kind)) continue;
+      if (f.crabs.some((id) => (used[id] || 0) >= 1) && facts.length > out.length + 2) continue;
+      out.push(f); kinds.add(f.kind); f.crabs.forEach((id) => (used[id] = (used[id] || 0) + 1));
+      if (out.length >= 5) break;
+    }
+    return (highlights.cache = out);
+  }
+
   function headline() {
     const major = events.filter((e) => e.major);
     if (major.length) return major[0].text;
-    const b = events.find((e) => e.type === 'breakthrough' || e.type === 'shell-swap' || e.type === 'molt');
-    if (b) return b.text;
-    const talkers = speech.length;
-    return talkers ? `A quiet day. ${talkers} chirps and exchanges were overheard.` : 'A quiet day in the tank.';
+    const h = highlights();
+    if (!h.length) return 'A still day in the tank.';
+    return h.slice(0, 2).map((x) => x.text).join(' ');
   }
+}
+
+function spotPhrase(o) {
+  return { 'coconut-hut': 'inside the coconut hut', 'moss-path': 'on the moss trail', 'food-pile': 'by the pellet pile', sponge: 'on the sea sponge', 'water-dish': 'by the water dish', 'shell-fragment': 'by the shell fragment', plant: 'under the leaves', 'cork-bark': 'under the cork bark', rock: 'on the dark rock', 'hide-box': 'in the white box' }[o.kind] ?? `near the ${String(o.label ?? o.kind).toLowerCase()}`;
+}
+function dur(m) {
+  if (m < 50) return `${Math.max(5, Math.round(m / 5) * 5)} minutes`;
+  const h = m / 60;
+  if (h < 1.25) return 'about an hour';
+  return `about ${Math.round(h * 2) / 2 === Math.round(h) ? Math.round(h) : (Math.round(h * 2) / 2).toFixed(1)} hours`;
 }
 
 function shuffle(a, rng) { return a.map((x) => [rng.next(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]); }

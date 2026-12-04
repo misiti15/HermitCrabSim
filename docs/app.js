@@ -632,6 +632,7 @@ function renderJournal() {
     <h3>Day ${d.day} <span class="mono">${d.date}</span></h3>
     <p style="margin:4px 0 0">${esc(d.headline)}</p>
     ${d.major?.length > 1 ? `<ul>${d.major.slice(1).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+    ${d.highlights?.length ? `<ul class="hl">${d.highlights.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
     <div class="narr" hidden></div>
     <button type="button" class="chip">Field notes & thoughts</button>
     <button type="button" class="chip watch">Watch this day</button>

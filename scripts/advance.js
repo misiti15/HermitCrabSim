@@ -29,7 +29,7 @@ while (true) {
   writeJSON(paths.day(next), day);
   writeJSON(paths.minds(next), { date: next, source: minds.source, model: minds.model ?? null, journal: minds.journal, crabs: minds.crabs }, true);
   index.days = index.days.filter((d) => d.date !== next);
-  index.days.push({ date: next, day: day.day, headline: day.headline, major: day.events.filter((e) => e.major).map((e) => e.text).slice(0, 6), minds: minds.source, engine: ENGINE_VERSION });
+  index.days.push({ date: next, day: day.day, headline: day.headline, highlights: (day.highlights ?? []).filter((h) => !day.headline.includes(h)).slice(0, 3), major: day.events.filter((e) => e.major).map((e) => e.text).slice(0, 6), minds: minds.source, engine: ENGINE_VERSION });
   history.push(historyRow(world, day));
   made++;
   console.log(`${next} (day ${day.day}) [${minds.source}] ${day.headline}`);

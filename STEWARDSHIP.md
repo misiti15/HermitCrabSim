@@ -17,3 +17,4 @@ This project is valuable only if its history is honest. Follow these rules.
 
 ## Changelog
 - Engine v1 (day 0, 2026-11-25): first version.
+- Engine v2 (from 2026-12-06, day 11): daily headlines now say what actually happened (who met whom, who wandered, who hid in the hut, shell checks, digging, new words) with up to 5 highlights per day. Bookkeeping only: crab behaviour, randomness and outcomes are unchanged. Earlier days keep their original headlines.
