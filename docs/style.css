@@ -136,7 +136,7 @@ button, select, input { font: inherit; color: inherit; }
 .crab-head .doing { margin-left: auto; font-size: 0.8rem; color: var(--ink-2); text-align: right; }
 .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px 12px; font-size: 0.82rem; }
 .facts div { display: flex; flex-direction: column; }
-.facts span:first-child { color: var(--ink-2); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.facts > div > span:first-child { color: var(--ink-2); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 0.75rem; margin: 2px 4px 2px 0; background: var(--surface-2); }
 .pill.stage { border-color: var(--accent); color: var(--accent); background: none; font-weight: 600; }
 .bars { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; align-items: center; font-size: 0.75rem; color: var(--ink-2); }
@@ -176,5 +176,6 @@ td.mono { font-size: 0.85rem; }
 /* hover definitions */
 [data-tip] { cursor: help; }
 button[data-tip], input[data-tip], select[data-tip], .ctl[data-tip] { cursor: pointer; }
-.facts [data-tip], .bars [data-tip], .crab p [data-tip] { text-decoration: underline dotted; text-decoration-color: var(--ink-2); text-underline-offset: 3px; }
+.facts > div > span:first-child[data-tip], .bars [data-tip], .crab p [data-tip] { text-decoration: underline dotted; text-decoration-color: var(--ink-2); text-underline-offset: 3px; }
 .tooltip { line-height: 1.4; }
+.facts .pill { text-transform: none; letter-spacing: 0; text-decoration: none; }

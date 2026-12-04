@@ -8,6 +8,7 @@
 // If no API key is configured, a simple rule-based fallback is used instead.
 import { stageOf, CAP_BY_ID } from './world.js';
 import { sharedLexicon } from './language.js';
+import { KINDS, KIND_LIST } from './evolution.js';
 
 const MODEL = process.env.CRAB_MINDS_MODEL || 'claude-opus-5-5';
 const ACTIVITIES = ['rest', 'eat', 'drink', 'bask', 'explore', 'social', 'dig', 'climb', 'shell', 'build', 'cross', 'watch'];
@@ -21,7 +22,10 @@ Hard rules:
 - Personality comes from the temperament numbers and experience — let each crab sound distinct, and let it change over time. Do not invent events that did not happen.
 - You do not know where this goes. Do not steer the crabs toward any predetermined future (escape, language, etc.). Follow what they experienced.
 - Intentions are weights from 0 to 2 (1 = no change) for tomorrow's activities; keep most near 1 and only push a few that follow naturally from today.
-- An "idea" is optional and should usually be null. Only for crabs at stage "Tool & plan" or above, and only when today's experience genuinely suggests something new (a technique, a custom, a concept). It is only a proposal; the simulation decides whether it takes.
+- An "idea" is optional and should usually be null. Only for crabs at stage "Tool & plan" or above, and only when today's experience genuinely suggests something new. It is only a proposal; the simulation decides whether it takes. There is no limit to what can be discovered, and no list to work through: follow the crab.
+  - type "technique": a technique, custom, concept, tool, or plan for a new kind of structure. "kind" says what it mainly does (see idea_kinds). "builds_on" may name one discovery the crab already knows that this extends, or be "".
+  - type "body": a crab at stage "Symbolic" or above deliberately working its own body toward a change it needs (a new kind of anatomy, not just size). It shows only after its next molt, if it takes. Use rarely.
+  - Reproduction is fair game when a crab could plausibly understand it: e.g. caring for eggs, making brine, brooding young on land.
 - The journal is a field-notes entry by a careful, warm human observer (2–4 short paragraphs), describing what was seen today. Plain language, no hype.`;
 
 const SCHEMA = {
@@ -49,7 +53,7 @@ const SCHEMA = {
           idea: {
             anyOf: [
               { type: 'null' },
-              { type: 'object', additionalProperties: false, required: ['name', 'description'], properties: { name: { type: 'string' }, description: { type: 'string' } } },
+              { type: 'object', additionalProperties: false, required: ['name', 'description', 'type', 'kind', 'builds_on'], properties: { name: { type: 'string' }, description: { type: 'string' }, type: { type: 'string', enum: ['technique', 'body'] }, kind: { type: 'string', enum: KIND_LIST }, builds_on: { type: 'string' } } },
             ],
           },
         },
@@ -70,9 +74,11 @@ export function crabDigest(world, c, lastDay) {
     stage: st.name,
     stage_register: st.register,
     neuro: Number(c.mind.neuro.toFixed(3)),
-    abilities: Object.keys(c.mind.caps).map((k) => CAP_BY_ID[k]?.name ?? k),
+    abilities: Object.keys(c.mind.caps).map((k) => CAP_BY_ID[k]?.name ?? (k.startsWith('discovery:') ? world.culture.discoveries?.[Number(k.split(':')[1]) - 1]?.name : k)).filter(Boolean),
     temperament: Object.fromEntries(['boldness', 'sociability', 'curiosity', 'aggression', 'patience', 'playfulness'].map((k) => [k, Number(c.genome[k].toFixed(2))])),
-    body: { size_cm: c.body.size, shell: c.shell ? `${c.shell.type} (${c.shell.size} cm)` : 'none', molt: c.molt.stage, armor: c.body.armor, voice: c.body.voice },
+    body: { size_cm: c.body.size, shell: c.shell ? `${c.shell.type} (${c.shell.size} cm)` : 'none', molt: c.molt.stage, armor: c.body.armor, voice: c.body.voice, posture: c.body.posture, claw_control: c.body.dexterity, features: Object.values(c.body.features ?? {}).map((f) => `${f.name} (${f.kind}, strength ${f.level})`), developing: c.body.pending?.name ?? null },
+    sex: c.sex.revealed ? c.sex.value : 'not yet known to anyone',
+    carrying_eggs: !!c.gravid,
     needs: Object.fromEntries(Object.entries(c.needs).map(([k, v]) => [k, Number(v.toFixed(2))])),
     mood: c.mood,
     tank: world.tanks.find((t) => t.id === c.tank)?.name,
@@ -99,7 +105,9 @@ export async function generateMinds(world, lastDay) {
         known_places: world.tanks.filter((t) => t.discoveredDay !== null).map((t) => t.name),
         shared_words: sharedLexicon(world.crabs).filter((w) => w.speakers >= 2).slice(0, 40),
         projects: world.projects.filter((p) => !p.done).map((p) => `${p.label}: ${Math.round(p.progress * 100)}%`),
-        discoveries: (world.culture.discoveries ?? []).slice(-10),
+        discoveries: (world.culture.discoveries ?? []).slice(-15).map((d) => ({ name: d.name, kind: d.kind, description: d.desc, by: d.by })),
+        idea_kinds: KINDS,
+        young_waiting_to_hatch: world.larvae.length,
         yesterday_headline: lastDay?.headline ?? 'The first day.',
       },
       crabs: living.map((c) => crabDigest(world, c, lastDay)),

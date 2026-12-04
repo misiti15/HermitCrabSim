@@ -124,6 +124,8 @@ function bodyColor(hue) {
   return new THREE.Color(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
 }
 
+const crabSig = (crab) => { const b = crab.body; return JSON.stringify([crab.shell, b.size, b.clawL, b.clawR, b.legLen, b.posture, b.armor, b.hue, b.eyeStalk, b.antenna, b.cranium, Object.values(b.features ?? {}).map((f) => [f.kind, f.level])]); };
+
 class Crab3D {
   constructor(crab) {
     this.id = crab.id;
@@ -133,8 +135,12 @@ class Crab3D {
     this.build(crab);
   }
   build(crab) {
-    const b = crab.body, s = Math.max(0.6, b.size) * CRAB_SCALE;
-    this.sig = JSON.stringify([crab.shell, b.size, b.clawL, b.clawR, b.legLen, b.posture, b.armor, b.hue, b.eyeStalk, b.antenna, b.cranium]);
+    // Traits have no upper limit in the simulation; compress very large values
+    // so the model stays drawable while still showing the difference.
+    const raw = crab.body, V = (v, max) => max * Math.tanh((v ?? 0) / max);
+    const b = { ...raw, posture: V(raw.posture, 1.6), legLen: V(raw.legLen, 3), clawL: V(raw.clawL, 2.5), clawR: V(raw.clawR, 2.5), eyeStalk: V(raw.eyeStalk, 2.5), antenna: V(raw.antenna, 3), cranium: V(raw.cranium, 2.5) };
+    const s = Math.max(0.6, b.size) * CRAB_SCALE;
+    this.sig = crabSig(crab);
     this.s = s;
     this.root.clear();
     const body = new THREE.Group(); this.body = body; this.root.add(body);
@@ -158,6 +164,17 @@ class Crab3D {
     // carapace / head
     const head = add(new THREE.SphereGeometry(s * 0.3, 20, 16), matBody);
     head.position.set(s * 0.12, lift, 0); head.scale.set(1.15 + b.cranium * 0.15, 0.75 + b.cranium * 0.2, 0.95);
+    // New anatomy the crab has evolved
+    const feats = Object.values(raw.features ?? {});
+    const lvl = (kind) => feats.filter((f) => f.kind === kind).reduce((n, f) => n + f.level, 0);
+    const spikes = Math.min(9, Math.round(lvl('shelter') * 12));
+    for (let i = 0; i < spikes; i++) { const sp = add(new THREE.ConeGeometry(s * 0.035, s * 0.14, 6), matBody); const a = (i / Math.max(1, spikes - 1) - 0.5) * 2.2; sp.position.set(s * (0.05 + 0.1 * Math.cos(a)), lift + s * 0.2, s * 0.2 * Math.sin(a)); sp.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.4); }
+    const glow = lvl('social');
+    if (glow > 0) {
+      const gm = new THREE.MeshStandardMaterial({ color: 0x9ff7e0, emissive: 0x52e0c0, emissiveIntensity: Math.min(2.5, 0.6 + glow * 4) });
+      for (let i = 0; i < Math.min(8, 2 + Math.round(glow * 10)); i++) { const d = add(new THREE.SphereGeometry(s * 0.035, 8, 6), gm); const a = i * 2.4; d.position.set(s * (0.12 + 0.18 * Math.cos(a) * 0.5), lift + s * 0.19, s * 0.2 * Math.sin(a)); }
+    }
+    if (lvl('water') > 0) matBody.roughness = Math.max(0.15, 0.5 - lvl('water'));
 
     // claws: big left (-Z), small right (+Z)
     this.claws = [];
@@ -197,7 +214,7 @@ class Crab3D {
     }
   }
   update(crab, st, ground, t, dt) {
-    if (this.sig !== JSON.stringify([crab.shell, crab.body.size, crab.body.clawL, crab.body.clawR, crab.body.legLen, crab.body.posture, crab.body.armor, crab.body.hue, crab.body.eyeStalk, crab.body.antenna, crab.body.cranium])) this.build(crab);
+    if (this.sig !== crabSig(crab)) this.build(crab);
     const target = new THREE.Vector3(st.wx, 0, st.wz);
     if (!this.pos || this.pos.distanceTo(target) > 8) this.pos = target.clone();
     else this.pos.lerp(target, Math.min(1, dt * 8));

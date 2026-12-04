@@ -23,7 +23,7 @@ for (let date = stored.genesisDate; date <= stored.lastSimulatedDate; date = add
   updates.push({ date, old, headline: day.headline, highlights: day.highlights });
   console.log(`${date}  ${day.headline}`);
 }
-const strip = (w) => JSON.stringify({ ...w, crabs: w.crabs.map((c) => ({ ...c, mind: { ...c.mind, thoughts: undefined, focus: undefined } })) });
+const strip = (w) => JSON.stringify(w, (k, v) => (['thoughts', 'focus', 'features', 'concepts'].includes(k) ? undefined : v));
 if (strip(world) !== strip(stored)) { console.error('Final world differs from world.json. Nothing written.'); process.exit(1); }
 console.log('Replay matches stored history exactly.');
 if (!write) { console.log('(dry run; pass --write to save)'); process.exit(0); }

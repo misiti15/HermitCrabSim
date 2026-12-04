@@ -136,9 +136,14 @@ export const STAGES = [
   { min: 10, name: 'Philosophical', register: 'Sophisticated, original thought. Their own philosophy and culture, alien but intelligible.' },
   { min: 20, name: 'Uncharted', register: 'Beyond any precedent. Write as a genuinely new kind of mind.' },
 ];
+// Past "Uncharted" the stages keep going, doubling each time, with no end.
 export function stageOf(neuro) {
   let s = STAGES[0];
   for (const st of STAGES) if (neuro >= st.min) s = st;
+  if (neuro >= 40) {
+    const n = Math.floor(Math.log2(neuro / 20)) + 1;
+    return { min: 20 * 2 ** (n - 1), name: `Uncharted ${n}`, register: `Beyond any precedent, and further than before (level ${n}). Write as a genuinely new kind of mind that has kept growing past everything already described.` };
+  }
   return s;
 }
 

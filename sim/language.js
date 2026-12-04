@@ -14,8 +14,12 @@ export function availableMeanings(crab) {
   const caps = crab.mind.caps;
   let list = [...MEANINGS.base];
   for (const [cap, words] of Object.entries(MEANINGS)) if (cap !== 'base' && caps[cap] !== undefined) list = list.concat(words);
+  // Open-ended: anything the crab has come to know can be named
+  // (discoveries, places, structures, its own body features).
+  if (caps.naming !== undefined && crab.mind.concepts?.length) list = list.concat(crab.mind.concepts.filter((m) => !list.includes(m)));
   return list;
 }
+const BUILT_IN = new Set(Object.values(MEANINGS).flat());
 
 export function inventWord(crab, rng) {
   const voice = crab.body.voice;
@@ -28,7 +32,11 @@ export function inventWord(crab, rng) {
 function wordFor(crab, meaning, rng, events, day) {
   const lex = crab.mind.lexicon;
   if (!lex[meaning]) {
-    lex[meaning] = { form: inventWord(crab, rng), score: 0, since: day };
+    // New concepts are often named by combining words already known (compounds).
+    const known = Object.entries(lex).filter(([m]) => !m.startsWith('NAME:'));
+    const compound = !BUILT_IN.has(meaning) && crab.mind.caps.grammar !== undefined && known.length >= 4 && rng.chance(0.6);
+    const form = compound ? [rng.pick(known)[1].form, rng.pick(known)[1].form].join(crab.body.voice > 0.5 ? '' : '-') : inventWord(crab, rng);
+    lex[meaning] = { form, score: 0, since: day, ...(compound ? { compound: true } : {}) };
     crab.stats.wordsInvented++;
     events.push({ type: 'word-invented', crab: crab.id, meaning, form: lex[meaning].form, minor: true });
   }

@@ -10,8 +10,9 @@ import { makeRng, clamp, dist } from './rng.js';
 import { CAPABILITIES, CAP_BY_ID, stageOf, annexTank } from './world.js';
 import { converse, ensureSelfName, sharedLexicon } from './language.js';
 import { newCrab } from './genesis.js';
+import { effectsOf, inventDiscovery, addDiscovery, newFeature, randomFeatureKind, grow, FEATURE_TRAIT, KINDS } from './evolution.js';
 
-export const ENGINE_VERSION = 2; // v2: descriptive daily headlines & highlights (no change to behaviour)
+export const ENGINE_VERSION = 3; // v2: descriptive headlines · v3: open-ended discoveries, body features, language and reproduction
 const DAY = 86400;
 
 // ---------------------------------------------------------------- time ----
@@ -84,6 +85,12 @@ export function simulateDay(worldIn, date, minds = null) {
   // Keepers refill food & water each day.
   for (const t of world.tanks) for (const o of t.objects) if (o.kind === 'food-pile') o.amount = 1;
 
+  // Older worlds: fill in fields that later engine versions use.
+  world.culture.discoveries = world.culture.discoveries ?? [];
+  for (const d of world.culture.discoveries) { d.kind = d.kind ?? 'mind'; d.strength = d.strength ?? 0.1; d.neuro = d.neuro ?? 1; d.root = d.root ?? d.name; d.tier = d.tier ?? 1; }
+  for (const c of world.crabs) c.body.features = c.body.features ?? {};
+  for (const c of living) { c._fx = effectsOf(c, world); c.mind.concepts = conceptsOf(c); }
+
   // Daily counters
   for (const c of living) {
     c._kf = [[0, round(c.pos.x), round(c.pos.y), c.molt.stage === 'buried' ? 'molt' : 'rest']];
@@ -108,9 +115,10 @@ export function simulateDay(worldIn, date, minds = null) {
     c._last = t;
     const m = c.genome.metabolism;
     const resting = c._act === 'rest' || c._act === 'molt';
-    c.needs.hunger = clamp(c.needs.hunger + dt * 0.0011 * m * (c.molt.stage === 'pre' ? 1.6 : 1));
-    c.needs.thirst = clamp(c.needs.thirst + dt * 0.0013 * m);
-    c.needs.humidity = clamp(c.needs.humidity - dt * 0.0006);
+    const fx = c._fx;
+    c.needs.hunger = clamp(c.needs.hunger + dt * 0.0011 * m * (c.molt.stage === 'pre' ? 1.6 : 1) / (1 + fx.food));
+    c.needs.thirst = clamp(c.needs.thirst + dt * 0.0013 * m / (1 + fx.water));
+    c.needs.humidity = clamp(c.needs.humidity - dt * 0.0006 / (1 + fx.water));
     c.needs.energy = clamp(c.needs.energy + dt * (resting ? 0.0028 : -0.0012));
   }
 
@@ -214,7 +222,7 @@ export function simulateDay(worldIn, date, minds = null) {
     const d = dist(c.pos, target);
     const start = c._kf.length ? Math.max(t, c._kf[c._kf.length - 1][0]) : t;
     if (d < 0.4) { push(c, start, c.pos, act); return start; }
-    const speed = 0.7 * c.body.legLen * (0.6 + c.needs.energy * 0.6); // cm/s
+    const speed = 0.7 * c.body.legLen * (0.6 + c.needs.energy * 0.6) * (1 + c._fx.travel); // cm/s
     push(c, start, c.pos, 'walk');
     const arrive = start + d / speed;
     c.pos = { x: clamp(target.x, 1.5, tank.w - 1.5), y: clamp(target.y, 1.5, tank.h - 1.5) };
@@ -282,9 +290,9 @@ export function simulateDay(worldIn, date, minds = null) {
       return;
     }
     // Otherwise: antennae touching, piling, chirping, talking.
-    rel(a, b, 0.012 + 0.02 * ga.sociability);
-    rel(b, a, 0.008 + 0.02 * b.genome.sociability);
-    if (rng.chance(0.25 + 0.5 * ga.sociability)) {
+    rel(a, b, (0.012 + 0.02 * ga.sociability) * (1 + a._fx.social));
+    rel(b, a, (0.008 + 0.02 * b.genome.sociability) * (1 + b._fx.social));
+    if (rng.chance((0.25 + 0.5 * ga.sociability) * (1 + a._fx.language))) {
       const ctx = { activity: act, stressed: a.mood.stress > 0.6, escapeMinded: a.mind.restlessness > 0.5, sawWatcher: a._day.watched, crabsById };
       const s = converse(a, b, ctx, rng, events, dayIndex);
       a._day.talks++;
@@ -299,9 +307,9 @@ export function simulateDay(worldIn, date, minds = null) {
     for (const [teacher, learner] of [[a, b], [b, a]]) {
       if (!has(learner, 'social-attention')) continue;
       for (const cap of Object.keys(teacher.mind.caps)) {
-        if (has(learner, cap) || !CAP_BY_ID[cap]) continue;
+        if (has(learner, cap) || (!CAP_BY_ID[cap] && !cap.startsWith('discovery:'))) continue;
         const ex = (learner.mind.exposure = learner.mind.exposure || {});
-        ex[cap] = (ex[cap] || 0) + (has(teacher, 'teaching') ? 1.0 : has(learner, 'imitation') ? 0.3 : 0.08);
+        ex[cap] = (ex[cap] || 0) + (has(teacher, 'teaching') ? 1.0 : has(learner, 'imitation') ? 0.3 : 0.08) * (1 + teacher._fx.language * 0.5);
       }
     }
   }
@@ -331,7 +339,7 @@ export function simulateDay(worldIn, date, minds = null) {
     const p = world.projects.find((p) => !p.done && p.tank === c.tank);
     if (!p) return;
     const helpers = living.filter((o) => o !== c && o.tank === c.tank && o._act === 'build').length;
-    const amount = mins * (0.3 + c.body.dexterity) * (1 + 0.3 * helpers) / p.work;
+    const amount = mins * (0.3 + c.body.dexterity) * (1 + 0.3 * helpers) * (1 + c._fx.build) / p.work;
     p.progress = clamp(p.progress + amount);
     p.contributors[c.id] = (p.contributors[c.id] || 0) + mins;
     c.usage.build += mins; c._day.built += mins; c._day.problem += 0.2;
@@ -354,7 +362,7 @@ export function simulateDay(worldIn, date, minds = null) {
       home.objects.push({ id: `saltpool-${dayIndex}`, kind: 'water-dish', water: 'salt', x: p.x, y: p.y, r: 4, label: 'Salt pool (crab-made)' });
       events.push({ type: 'construction', t, major: true, text: `${names} finished a salt pool — a small sea, made by crabs.` });
     } else {
-      home.objects.push({ id: `${p.type}-${dayIndex}`, kind: p.type, x: p.x, y: p.y, r: 4, label: p.label, builtBy: Object.keys(p.contributors) });
+      home.objects.push({ id: `${p.type}-${dayIndex}`, kind: p.type, x: p.x, y: p.y, r: 4, label: p.type === 'custom' ? cap(p.label) : p.label, builtBy: Object.keys(p.contributors), hide: p.type === 'custom' ? true : undefined });
       events.push({ type: 'construction', t, major: true, text: `${names} finished building a ${p.label}.` });
     }
     for (const id of Object.keys(p.contributors)) remember(crabsById[id], dayIndex, `we finished the ${p.label}`, 0.9);
@@ -419,7 +427,7 @@ export function simulateDay(worldIn, date, minds = null) {
     narration: minds?.journal ?? null,
     mindsSource: minds?.source ?? 'none',
   };
-  for (const c of world.crabs) { delete c._kf; delete c._t; delete c._last; delete c._day; delete c._act; delete c._startTank; }
+  for (const c of world.crabs) { delete c._kf; delete c._t; delete c._last; delete c._day; delete c._act; delete c._startTank; delete c._fx; }
   return { world, day: dayRecord };
 
   // ---------------------------------------------------------------------
@@ -445,22 +453,24 @@ export function simulateDay(worldIn, date, minds = null) {
   }
 
   function emergeFromMolt(c) {
-    const m = c.molt, b = c.body, u = c.usage, p = c.genome.plasticity;
+    const m = c.molt, b = c.body, u = c.usage, p = c.genome.plasticity * (1 + c._fx.body);
     const before = { ...b };
     const since = Math.max(10, dayIndex - (m.lastDay ?? c.bornDay - 30));
     const norm = (v, perDay) => clamp(v / since / perDay, 0, 1);
     b.size = round(b.size * rng.range(1.04, 1.13), 3);
     // Developmental plasticity: the body grows toward what it has been used for.
     b.legLen = round(b.legLen + p * (0.04 * norm(u.climb, 60) + 0.02 * norm(u.walk, 1500) + rng.normal(0, 0.01)), 3);
-    b.dexterity = round(clamp(b.dexterity + p * (0.05 * norm(u.build, 90) + (has(c, 'tool-use') ? 0.03 : 0) + rng.normal(0, 0.01))), 3);
-    b.voice = round(clamp(b.voice + p * (0.06 * norm(u.talk, 12) + rng.normal(0, 0.01))), 3);
-    b.posture = round(clamp(b.posture + p * (has(c, 'tool-use') ? 0.02 + 0.03 * norm(u.build, 90) + rng.normal(0, 0.005) : 0)), 3);
-    b.armor = round(clamp(b.armor + p * (0.01 + (c.shell ? 0.02 * (1 - shellFit(b, c.shell)) : 0.05) + rng.normal(0, 0.005))), 3);
+    // No ceilings: growth slows above 1 but never stops.
+    b.dexterity = round(grow(b.dexterity, p * (0.05 * norm(u.build, 90) + (has(c, 'tool-use') ? 0.03 : 0) + rng.normal(0, 0.01))), 3);
+    b.voice = round(grow(b.voice, p * (0.06 * norm(u.talk, 12) + rng.normal(0, 0.01))), 3);
+    b.posture = round(grow(b.posture, p * (has(c, 'tool-use') ? 0.02 + 0.03 * norm(u.build, 90) + rng.normal(0, 0.005) : 0)), 3);
+    b.armor = round(grow(b.armor, p * (0.01 + (c.shell ? 0.02 * (1 - shellFit(b, c.shell)) : 0.05) + rng.normal(0, 0.005))), 3);
     b.clawL = round(b.clawL + rng.normal(0.01, 0.02) + 0.02 * norm(u.dig, 60), 3);
     b.clawR = round(b.clawR + rng.normal(0, 0.015) + 0.03 * norm(u.build, 90), 3);
     b.eyeStalk = round(b.eyeStalk + rng.normal(0, 0.015) + (has(c, 'observer-awareness') ? 0.02 : 0), 3);
     b.antenna = round(b.antenna + rng.normal(0, 0.02), 3);
-    b.cranium = round(clamp(Math.log10(1 + c.mind.neuro * 3) / 2, 0, 1.5), 3);
+    b.cranium = round(Math.max(b.cranium ?? 0, Math.log10(1 + c.mind.neuro * 3) / 2), 3);
+    const gained = moltFeatures(c, since, norm);
     b.hue = round(((b.hue + rng.normal(0, 0.01)) + 1) % 1, 3);
     c.usage = { walk: 0, climb: 0, dig: 0, build: 0, talk: 0, social: 0 };
     // New nerve tissue after a molt — a small, real boost to learning capacity.
@@ -468,6 +478,7 @@ export function simulateDay(worldIn, date, minds = null) {
     m.stage = 'post'; m.daysIn = 0; m.count++; m.lastDay = dayIndex;
     m.nextDue = dayIndex + Math.round(rng.range(50, 110) * (1 + b.size / 6));
     const changes = ['legLen', 'dexterity', 'voice', 'posture', 'armor', 'clawR'].filter((k) => b[k] - before[k] > 0.015).map((k) => ({ legLen: 'longer legs', dexterity: 'finer claw control', voice: 'a wider range of sounds', posture: 'a more upright stance', armor: 'a tougher abdomen', clawR: 'a stronger small claw' }[k]));
+    for (const f of gained) changes.push(`something new: ${f.name}`);
     events.push({ type: 'molt', crab: c.id, major: true, text: `${c.name} emerged from its molt, bigger (${before.size.toFixed(2)} → ${b.size.toFixed(2)} cm)${changes.length ? ', with ' + changes.join(', ') : ''}. It ate its old exoskeleton.` });
     remember(c, dayIndex, 'came back up, bigger and soft', 0.8);
     // Outgrown shell? Look for a new one soon.
@@ -477,6 +488,28 @@ export function simulateDay(worldIn, date, minds = null) {
       tankOf(world, c.tank).shells.push({ id: `sh-left-${c.id}-${dayIndex}`, type: c.shell.type, size: c.shell.size, x: round(c.pos.x), y: round(c.pos.y) });
       c.shell = null;
     }
+  }
+
+  // New anatomy. Existing features strengthen with every molt; new ones can
+  // appear after many molts of heavy use, or from a deliberate adaptation the
+  // crab's mind settled on (see applyMindsIdeas). Each also nudges a visible trait.
+  function moltFeatures(c, since, norm) {
+    const b = c.body, u = c.usage, p = c.genome.plasticity * (1 + c._fx.body), gained = [];
+    for (const f of Object.values(b.features)) {
+      f.level = round(grow(f.level, p * (0.04 + rng.normal(0, 0.01))), 3);
+      const tr = FEATURE_TRAIT[f.kind]; if (tr) b[tr] = round(grow(b[tr], 0.02 * f.level), 3);
+    }
+    const add = (f) => { const key = f.name.replace(/\W+/g, '-'); if (b.features[key]) return; b.features[key] = f; gained.push(f); const tr = FEATURE_TRAIT[f.kind]; if (tr) b[tr] = round(grow(b[tr], 0.05), 3); };
+    if (b.pending) { add(newFeatureNamed(b.pending, p)); b.pending = null; }
+    if (c.molt.count >= 4) {
+      const uses = [['travel', norm(u.climb, 60) + norm(u.walk, 1500)], ['shelter', norm(u.dig, 60)], ['build', norm(u.build, 90)], ['voice', norm(u.talk, 12)], ['social', norm(u.social, 20)], ['sense', 0.3], ['water', 0.3]];
+      const top = uses.sort((x, y) => y[1] - x[1])[0];
+      if (rng.chance(0.04 * p * (0.5 + top[1]))) add(newFeature(top[0], rng, dayIndex, 0.12 * p));
+    }
+    return gained;
+  }
+  function newFeatureNamed(pending, p) {
+    return { name: String(pending.name).slice(0, 60).toLowerCase(), kind: KINDS[pending.kind] && FEATURE_TRAIT[pending.kind] !== undefined ? pending.kind : 'body', level: round(0.12 * p, 3), since: dayIndex, by: 'mind' };
   }
 
   function learn(c) {
@@ -489,8 +522,8 @@ export function simulateDay(worldIn, date, minds = null) {
     // Diminishing returns on capacity, with slow cumulative-culture acceleration:
     // a richer shared world (words, structures, places, discoveries) makes learning easier.
     const doneProjects = world.projects.filter((p) => p.done).length;
-    const cultureBoost = 1 + 0.015 * culture.sharedWords + 0.1 * doneProjects + 0.2 * (tanksKnown - 1) + 0.15 * (culture.discoveries?.length ?? 0) + 0.1 * c.generation;
-    const gain = 0.0018 * exp * g.brain * rng.lognormal(0.8) * cultureBoost / (1 + mind.neuro) ** 0.75;
+    const cultureBoost = 1 + 0.015 * culture.sharedWords + 0.1 * doneProjects + 0.2 * (tanksKnown - 1) + 0.4 * Math.log1p(culture.discoveries?.length ?? 0) + 0.1 * c.generation;
+    const gain = 0.0018 * exp * g.brain * rng.lognormal(0.8) * cultureBoost * (1 + 0.5 * c._fx.mind + 0.3 * c._fx.sense) / (1 + mind.neuro) ** 0.75;
     mind.neuro = round(mind.neuro + gain, 5);
 
     // Familiarity breeds restlessness — the pressure that may one day push them out.
@@ -515,6 +548,25 @@ export function simulateDay(worldIn, date, minds = null) {
         if (cap.id === 'self-name') ensureSelfName(c, rng, events, dayIndex);
         break; // at most one per day
       }
+    }
+    // Learning the colony's own discoveries from those who know them.
+    const disc = culture.discoveries;
+    const learnable = Object.entries(mind.exposure ?? {}).filter(([k, ex]) => k.startsWith('discovery:') && ex > 0 && !has(c, k)).map(([k, ex]) => [k, ex, disc[Number(k.split(':')[1]) - 1]])
+      .filter(([, , d]) => d && mind.neuro >= d.neuro * 0.7 && (!d.buildsOn || has(c, `discovery:${d.buildsOn}`)));
+    for (const [k, ex, d] of learnable) {
+      const readiness = 1 / (1 + Math.exp(-(mind.neuro - d.neuro) / (0.18 * Math.max(0.2, d.neuro))));
+      if (rng.chance(0.02 * readiness * (0.5 + g.curiosity) * (1 + Math.min(ex, 20) * 0.15))) {
+        mind.caps[k] = dayIndex; c._fx = effectsOf(c, world);
+        events.push({ type: 'breakthrough', crab: c.id, cap: k, text: `${c.name} learned ${d.name.toLowerCase()} from the others.` });
+        remember(c, dayIndex, `learned ${d.name.toLowerCase()}`, 0.6);
+        break;
+      }
+    }
+    // Working something out alone. Possible only once a mind can plan; there
+    // is no last discovery — each can be built on.
+    if (mind.neuro >= 1.2 && rng.chance(0.0012 * Math.sqrt(mind.neuro) * (0.5 + g.curiosity) * (1 + Math.min(d.problem, 5) * 0.1) * (1 + 0.3 * c._fx.mind))) {
+      const r = inventDiscovery(c, world, rng, dayIndex);
+      if (r) announceDiscovery(c, r);
     }
     // Sex can be revealed by the crab itself once it has the words for it.
     if (!c.sex.revealed && has(c, 'grammar') && has(c, 'self-name') && rng.chance(0.01)) {
@@ -548,7 +600,7 @@ export function simulateDay(worldIn, date, minds = null) {
   function moodUpdate(c) {
     const n = c.needs;
     const discomfort = (n.hunger + n.thirst + (1 - n.humidity)) / 3;
-    c.mood.stress = round(clamp(c.mood.stress * 0.7 + discomfort * 0.3 + c._day.fights * 0.1 + (c.molt.stage === 'buried' ? 0.1 : 0)), 3);
+    c.mood.stress = round(clamp((c.mood.stress * 0.7 + discomfort * 0.3 + c._day.fights * 0.1 + (c.molt.stage === 'buried' ? 0.1 : 0)) / (1 + c._fx.shelter)), 3);
     c.mood.valence = round(clamp(c.mood.valence * 0.6 + 0.4 * (0.5 - discomfort + Math.min(c._day.social, 8) * 0.03 + c._day.newCells * 0.02 - c._day.fights * 0.1), -1, 1), 3);
   }
 
@@ -573,6 +625,9 @@ export function simulateDay(worldIn, date, minds = null) {
         proj = { type: 'shell-cache', label: 'shell cache', x: rng.range(8, 20), y: rng.range(25, 40), work: 2500 };
       } else if (!done('burrow-network')) {
         proj = { type: 'burrow-network', label: 'burrow network', x: rng.range(10, 50), y: rng.range(20, 40), work: 6000 };
+      } else if (customStructure(tank, builders)) {
+        const d = customStructure(tank, builders);
+        proj = { type: 'custom', label: d.name.toLowerCase(), discovery: d.name, x: rng.range(8, 52), y: rng.range(8, 38), work: Math.round(3000 + 1500 * (d.tier ?? 1)) };
       } else if (rng.chance(0.01)) {
         proj = { type: 'monument', label: rng.pick(['shell circle', 'moss mound', 'sand spiral', 'pebble line']), x: rng.range(8, 52), y: rng.range(8, 38), work: 3000 };
       }
@@ -583,11 +638,25 @@ export function simulateDay(worldIn, date, minds = null) {
     }
   }
 
+  function customStructure(tank, builders) {
+    return world.culture.discoveries.find((d, i) => d.kind === 'structure' && builders.some((c) => has(c, `discovery:${i + 1}`)) && !world.projects.some((p) => p.tank === tank.id && p.discovery === d.name));
+  }
+
   function reproduction() {
     const saltIn = (tid) => tankOf(world, tid).objects.some((o) => o.water === 'salt');
     for (const f of living) {
       if (f.sex.value !== 'F' || f.gravid || f.molt.stage !== 'none' || f.body.size < 2.2) continue;
-      if (!saltIn(f.tank)) continue; // larvae need the sea; nothing happens without it
+      // Larvae need the sea, unless the colony has learned or evolved another
+      // way (brooding on land, as some real crabs do).
+      if (!saltIn(f.tank) && f._fx.reproduction < 0.5) continue;
+      // With no males left at all, a strong enough brooding ability allows
+      // eggs without a mate (parthenogenesis, as in marbled crayfish).
+      if (f._fx.reproduction >= 1.5 && !living.some((m) => m.sex.value === 'M') && rng.chance(0.004 * f._fx.reproduction)) {
+        f.gravid = { father: f.id, since: dayIndex };
+        if (!f.sex.revealed) f.sex.revealed = true;
+        events.push({ type: 'reproduction', crab: f.id, major: true, text: `${f.name} is carrying eggs with no mate at all. Something new for the colony.` });
+        continue;
+      }
       for (const m of living) {
         if (m.sex.value !== 'M' || m.tank !== f.tank || m.molt.stage !== 'none') continue;
         const bond = Math.min(f.relations[m.id] ?? 0, m.relations[f.id] ?? 0);
@@ -603,9 +672,15 @@ export function simulateDay(worldIn, date, minds = null) {
     }
     for (const f of living) {
       if (!f.gravid || dayIndex - f.gravid.since < 30) continue;
-      const count = rng.int(200, 900);
-      world.larvae.push({ mother: f.id, father: f.gravid.father, released: dayIndex, count, tank: f.tank });
-      events.push({ type: 'reproduction', crab: f.id, major: true, text: `${f.name} released ${count} larvae into the salt pool. Most will not survive.` });
+      const sea = saltIn(f.tank);
+      if (!sea && f._fx.reproduction < 0.5) {
+        // Carrying eggs away from salt water: she waits for a while, then loses them.
+        if (dayIndex - f.gravid.since > 75) { f.gravid = null; events.push({ type: 'reproduction', crab: f.id, text: `${f.name} lost her eggs: there was no salt water where she was.` }); }
+        continue;
+      }
+      const count = sea ? rng.int(200, 900) : rng.int(5, 30);
+      world.larvae.push({ mother: f.id, father: f.gravid.father, released: dayIndex, count, tank: f.tank, land: !sea });
+      events.push({ type: 'reproduction', crab: f.id, major: true, text: sea ? `${f.name} released ${count} larvae into the salt water. Most will not survive.` : `${f.name} is brooding ${count} eggs on land, a way of raising young the colony worked out for itself.` });
       f.gravid = null;
     }
   }
@@ -614,8 +689,10 @@ export function simulateDay(worldIn, date, minds = null) {
     world.larvae = world.larvae.filter((batch) => {
       if (dayIndex - batch.released < 28) return true;
       const mother = crabsById[batch.mother], father = crabsById[batch.father];
-      const nursery = living.some((c) => has(c, 'ritual') || has(c, 'science')) ? 4 : 1;
-      const survivors = Math.min(4, [...Array(Math.min(batch.count, 1000))].filter(() => rng.chance(0.0012 * nursery)).length);
+      const care = Math.max(0, ...living.filter((c) => c.tank === batch.tank).map((c) => c._fx.reproduction));
+      const nursery = (living.some((c) => has(c, 'ritual') || has(c, 'science')) ? 4 : 1) * (1 + care);
+      const pEach = batch.land ? 0.03 * (1 + care) : 0.0012 * nursery;
+      const survivors = Math.min(4 + Math.floor(care), [...Array(Math.min(batch.count, 1000))].filter(() => rng.chance(Math.min(0.9, pEach))).length);
       for (let i = 0; i < survivors; i++) birth(mother, father, batch.tank);
       events.push({ type: 'reproduction', major: survivors > 0, text: survivors ? `${survivors} young crab${survivors > 1 ? 's' : ''} from ${mother.name} and ${father.name}'s brood came ashore.` : `None of ${mother.name}'s larvae survived to come ashore.` });
       return false;
@@ -626,7 +703,8 @@ export function simulateDay(worldIn, date, minds = null) {
     const mix = (a, b, sd = 0.06) => a * 0.5 + b * 0.5 + rng.normal(0, sd);
     const gm = mother.genome, gf = father.genome;
     const genome = {};
-    for (const k of Object.keys(gm)) genome[k] = k === 'lifespanDays' ? Math.round(mix(gm[k], gf[k], 300)) : round(k === 'brain' ? Math.max(0.5, mix(gm[k], gf[k], 0.08)) : clamp(mix(gm[k], gf[k]), 0, k === 'brain' || k === 'plasticity' || k === 'metabolism' ? 3 : 1), 4);
+    // Temperament stays a 0–1 tendency; physiology has no upper limit.
+    for (const k of Object.keys(gm)) genome[k] = k === 'lifespanDays' ? Math.round(mix(gm[k], gf[k], 300)) : round(k === 'brain' ? Math.max(0.5, mix(gm[k], gf[k], 0.08)) : k === 'plasticity' || k === 'metabolism' ? Math.max(0.3, mix(gm[k], gf[k])) : clamp(mix(gm[k], gf[k]), 0, 1), 4);
     // Small heritable upward pressure on the brain if the parents' world was rich (selection).
     genome.brain = round(genome.brain * (1 + 0.04 * Math.log10(1 + (mother.mind.neuro + father.mind.neuro) / 2)), 4);
     const gen = Math.max(mother.generation, father.generation) + 1;
@@ -635,7 +713,17 @@ export function simulateDay(worldIn, date, minds = null) {
     const tank = tankOf(world, tankId);
     const child = newCrab({ id, name: `Hatchling ${n}`, genome, shell: null, pos: { x: rng.range(10, 50), y: rng.range(10, 35) }, tank: tankId, sex: rng.chance(0.5) ? 'F' : 'M', generation: gen, parents: [mother.id, father.id], day: dayIndex, size: 0.5 });
     // Heritable body plan: offspring start from the parents' bodies, plus variation.
-    for (const k of ['armor', 'posture', 'dexterity', 'voice', 'legLen', 'clawL', 'clawR', 'eyeStalk', 'antenna']) child.body[k] = round(clamp(mix(mother.body[k], father.body[k], 0.03) * 0.85 + (k === 'legLen' || k.startsWith('claw') || k === 'eyeStalk' || k === 'antenna' ? 0.15 : 0.15 * 0), 0, 3), 3);
+    for (const k of ['armor', 'posture', 'dexterity', 'voice', 'legLen', 'clawL', 'clawR', 'eyeStalk', 'antenna', 'cranium']) child.body[k] = round(Math.max(0, mix(mother.body[k] ?? 0, father.body[k] ?? 0, 0.03) * 0.85 + (k === 'legLen' || k.startsWith('claw') || k === 'eyeStalk' || k === 'antenna' ? 0.15 : 0)), 3);
+    // Inherited anatomy: features carried by both parents pass on; one parent's, half the time.
+    child.body.features = {};
+    const pf = mother.body.features ?? {}, ff = father.body.features ?? {};
+    for (const key of new Set([...Object.keys(pf), ...Object.keys(ff)])) {
+      const a = pf[key], b = ff[key];
+      if ((a && b) || rng.chance(0.5)) { const src = a ?? b; child.body.features[key] = { ...src, level: round(Math.max(0.02, ((a?.level ?? 0) + (b?.level ?? 0)) / (a && b ? 2 : 1) * 0.85 + rng.normal(0, 0.02)), 3), since: dayIndex }; }
+    }
+    // Mutation: sometimes something entirely new.
+    let mutation = null;
+    if (rng.chance(0.12 * genome.plasticity)) { mutation = newFeature(randomFeatureKind(rng), rng, dayIndex, 0.08); child.body.features[mutation.name.replace(/\W+/g, '-')] = mutation; }
     child.body.size = 0.5;
     child.mind.neuro = round(0.02 * genome.brain * (1 + gen * 0.3), 4);
     // Parents who can name things name their child.
@@ -651,13 +739,13 @@ export function simulateDay(worldIn, date, minds = null) {
     for (const c of living) { child.relations[c.id] = c === mother || c === father ? 0.4 : 0; c.relations[id] = c === mother || c === father ? 0.4 : 0.05; }
     world.crabs.push(child);
     crabsById[id] = child;
-    events.push({ type: 'birth', crab: id, major: true, text: `A new crab, ${child.name}, joins the colony (generation ${gen}).` });
+    events.push({ type: 'birth', crab: id, major: true, text: `A new crab, ${child.name}, joins the colony (generation ${gen}).${mutation ? ` It was born with something neither parent had: ${mutation.name}.` : ''}` });
   }
 
   function mortality() {
     for (const c of living) {
       const age = dayIndex - c.bornDay + (c.generation === 0 ? 365 * 3 : 0);
-      if (age > c.genome.lifespanDays && rng.chance(0.002)) {
+      if (age > c.genome.lifespanDays * (1 + c._fx.health) && rng.chance(0.002)) {
         c.alive = false; c.diedDay = dayIndex;
         tankOf(world, c.tank).shells.push(c.shell ? { id: `sh-of-${c.id}`, type: c.shell.type, size: c.shell.size, x: c.pos.x, y: c.pos.y } : null);
         tankOf(world, c.tank).shells = tankOf(world, c.tank).shells.filter(Boolean);
@@ -680,17 +768,45 @@ export function simulateDay(worldIn, date, minds = null) {
       if (m.idea && typeof m.idea === 'object' && m.idea.name) {
         const neuro = c.mind.neuro;
         const pTake = clamp(0.15 * Math.log10(1 + neuro * 4));
-        if (neuro >= 1.2 && rng.chance(pTake)) {
-          const disc = { name: String(m.idea.name).slice(0, 80), desc: String(m.idea.description ?? '').slice(0, 300), by: c.id, day: dayIndex };
-          culture.discoveries.push(disc);
-          c.mind.caps[`discovery:${culture.discoveries.length}`] = dayIndex;
+        const name = String(m.idea.name).slice(0, 80), desc = String(m.idea.description ?? '').slice(0, 300);
+        const kind = KINDS[m.idea.kind] ? m.idea.kind : 'mind';
+        if (m.idea.type === 'body' && neuro >= 2.5 && !c.body.pending && rng.chance(pTake * 0.5)) {
+          // A deliberate change to its own body: it shows at the next molt.
+          c.body.pending = { name, kind, desc, day: dayIndex };
+          events.push({ type: 'adaptation', crab: c.id, major: true, text: `${c.name} has set its body on a new course: ${name}. ${desc} It should show after the next molt.` });
+        } else if (m.idea.type !== 'body' && neuro >= 1.2 && rng.chance(pTake) && !culture.discoveries.some((d) => d.name === name)) {
+          const baseIdx = culture.discoveries.findIndex((d, i) => m.idea.builds_on && d.name.toLowerCase() === String(m.idea.builds_on).toLowerCase() && has(c, `discovery:${i + 1}`));
+          const base = baseIdx >= 0 ? culture.discoveries[baseIdx] : null;
+          const r = addDiscovery(world, c, { name, desc, kind, strength: round(rng.range(0.1, 0.22) * (base ? 1 + 0.25 * (base.tier ?? 1) : 1), 3), root: base ? base.root : name, tier: base ? (base.tier ?? 1) + 1 : 1, buildsOn: base ? baseIdx + 1 : null }, dayIndex);
           c.mind.neuro = round(c.mind.neuro * 1.02, 5);
-          events.push({ type: 'discovery', crab: c.id, major: true, text: `${c.name} hit on something new: ${disc.name}. ${disc.desc}` });
+          announceDiscovery(c, r);
         } else if (neuro >= 0.3) {
           c.mind.ideas = [...(c.mind.ideas || []), { day: dayIndex, name: String(m.idea.name).slice(0, 80) }].slice(-10);
         }
       }
     }
+  }
+
+  function announceDiscovery(c, { entry }) {
+    const first = `${c.name} worked out something new: ${entry.name}. ${entry.desc}`;
+    events.push({ type: 'discovery', crab: c.id, kind: entry.kind, major: true, text: first });
+    remember(c, dayIndex, `worked out ${entry.name.toLowerCase()}`, 0.9);
+    c._fx = effectsOf(c, world);
+  }
+
+  // Things this crab could have a word for, beyond the built-in meanings:
+  // its discoveries, the places it knows, structures there, its own features.
+  function conceptsOf(c) {
+    if (!has(c, 'naming')) return [];
+    const out = new Set();
+    for (const k of Object.keys(c.mind.caps)) if (k.startsWith('discovery:')) { const d = world.culture.discoveries[Number(k.split(':')[1]) - 1]; if (d) out.add(d.name.toUpperCase()); }
+    for (const tid of Object.keys(c.mind.familiarity)) {
+      const t = tankOf(world, tid); if (!t) continue;
+      out.add(t.name.toUpperCase());
+      for (const o of t.objects) if (o.builtBy) out.add(String(o.label).toUpperCase());
+    }
+    for (const f of Object.values(c.body.features ?? {})) out.add(f.name.toUpperCase());
+    return [...out].slice(0, 200);
   }
 
   function placeThoughts() {

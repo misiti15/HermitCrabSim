@@ -40,10 +40,17 @@ const TIPS = {
   'Abdomen armour': 'How hard its soft rear body has become. Very high armour might one day mean it needs no shell.',
   Restlessness: 'How bored it is with the tank it knows. Very restless crabs look for ways out.',
   'Closest to': 'Its strongest friendships. Higher numbers mean closer bonds; negative numbers mean they don\'t get along.',
-  stage: 'Stage of mind. Every crab starts Sensory, reacting to smell, touch and warmth. Stages rise slowly with experience and time with the others: Sensory, Associative, Social learner, Proto-linguistic, Tool & plan, Symbolic, Reflective, Philosophical, Uncharted.',
+  'Body features': 'New anatomy that has grown beyond what ordinary hermit crabs have. Features appear through heavy use over many molts, as mutations in young crabs, or because a crab deliberately worked toward them. They strengthen at every molt and can be inherited.',
+  stage: 'Stage of mind. Every crab starts Sensory, reacting to smell, touch and warmth. Stages rise slowly with experience and time with the others: Sensory, Associative, Social learner, Proto-linguistic, Tool & plan, Symbolic, Reflective, Philosophical, Uncharted, and beyond that Uncharted 2, 3… with no end.',
   cap: 'An ability this crab has worked out or learned from another crab.',
   discovery: 'Something no crab knew before: an original discovery.',
   self: 'What this crab calls itself, in its own sounds.',
+};
+const FKIND = {
+  food: 'Helps food last longer.', water: 'Keeps the gills damp for longer.', shelter: 'Protection and safer rest.', build: 'Makes building easier.',
+  travel: 'Makes moving and climbing easier.', mind: 'Helps thinking and learning.', sense: 'Sharper senses.', social: 'Brings the group closer.',
+  language: 'Helps words and ideas spread.', voice: 'A wider range of sounds.', body: 'Helps the body change at molts.', reproduction: 'Helps eggs and young survive, even away from the sea.',
+  structure: 'A new kind of structure to build.', health: 'Helps them live longer.',
 };
 const tipAttr = (k) => (TIPS[k] ? ` data-tip="${TIPS[k].replace(/"/g, '&quot;')}"` : '');
 const canvas = $('tank');
@@ -649,7 +656,7 @@ const CAPNAMES = {
   ritual: 'Ritual', 'saltwater-engineering': 'Making a sea', marking: 'Sand marks', 'route-building': 'Route building', philosophy: 'Philosophy', science: 'Experiment',
 };
 const STAGES = [[0, 'Sensory'], [0.1, 'Associative'], [0.3, 'Social learner'], [0.6, 'Proto-linguistic'], [1.2, 'Tool & plan'], [2.5, 'Symbolic'], [5, 'Reflective'], [10, 'Philosophical'], [20, 'Uncharted']];
-const stageOf = (n) => STAGES.filter((s) => n >= s[0]).pop()[1];
+const stageOf = (n) => (n >= 40 ? `Uncharted ${Math.floor(Math.log2(n / 20)) + 1}` : STAGES.filter((s) => n >= s[0]).pop()[1]);
 
 function renderColony() {
   const el = $('pane-colony');
@@ -661,7 +668,7 @@ function renderColony() {
 }
 function crabCard(c) {
   const caps = Object.keys(c.mind.caps).filter((k) => !k.startsWith('discovery:')).map((k) => CAPNAMES[k] ?? k);
-  const discoveries = Object.keys(c.mind.caps).filter((k) => k.startsWith('discovery:')).map((k) => S.world.culture.discoveries?.[Number(k.split(':')[1]) - 1]?.name).filter(Boolean);
+  const discoveries = Object.keys(c.mind.caps).filter((k) => k.startsWith('discovery:')).map((k) => S.world.culture.discoveries?.[Number(k.split(':')[1]) - 1]).filter(Boolean);
   const named = (id) => S.world.crabs.find((x) => x.id === id)?.name ?? id;
   const rels = Object.entries(c.relations).filter(([id]) => S.world.crabs.find((x) => x.id === id)?.alive).sort((a, b) => b[1] - a[1]);
   const sex = c.sex.revealed ? (c.sex.value === 'F' ? 'Female' : 'Male') : 'Unknown';
@@ -670,13 +677,15 @@ function crabCard(c) {
   const selfName = c.mind.lexicon['NAME:' + c.id]?.form;
   return `<article class="crab ${S.selected === c.id ? 'sel' : ''}" data-crab="${c.id}">
     <div class="crab-head"><span class="swatch" style="background:${S.colors[c.id]}"></span><h3>${esc(c.name)}</h3>${selfName ? `<span class="cn"${tipAttr('self')}>“${esc(selfName)}”</span>` : ''}<span class="doing" id="doing-${c.id}"></span></div>
-    <div><span class="pill stage"${tipAttr('stage')}>${stageOf(c.mind.neuro)} mind</span>${caps.map((k) => `<span class="pill"${tipAttr('cap')}>${esc(k)}</span>`).join('')}${discoveries.map((k) => `<span class="pill"${tipAttr('discovery')}>✦ ${esc(k)}</span>`).join('')}</div>
+    <div><span class="pill stage"${tipAttr('stage')}>${stageOf(c.mind.neuro)} mind</span>${caps.map((k) => `<span class="pill"${tipAttr('cap')}>${esc(k)}</span>`).join('')}${discoveries.map((d) => `<span class="pill" data-tip="${esc(d.desc || 'An original discovery.')} ${esc(FKIND[d.kind] ?? '')} First worked out on day ${d.day}.">✦ ${esc(d.name)}</span>`).join('')}</div>
     <div class="facts">
       <div><span${tipAttr('Shell')}>Shell</span><span>${c.shell ? `${esc(c.shell.type.replace('-', ' '))} · ${c.shell.size.toFixed(1)} cm` : 'None (armoured)'}</span></div>
       <div><span${tipAttr('Body size')}>Body size</span><span class="mono">${c.body.size.toFixed(2)} cm</span></div>
       <div><span${tipAttr('Sex')}>Sex</span><span>${sex}</span></div>
       <div><span${tipAttr('Molts')}>Molts</span><span class="mono">${c.molt.count}</span></div>
       <div><span${tipAttr('Molt state')}>Molt state</span><span>${molt}</span></div>
+      ${Object.keys(c.body.features ?? {}).length || c.body.pending ? `<div style="grid-column:1/-1"><span${tipAttr('Body features')}>Body features</span><span>${Object.values(c.body.features ?? {}).map((f) => `<span class="pill" data-tip="${esc(FKIND[f.kind] ?? '')} Strength ${f.level}, since day ${f.since}.">${esc(f.name)}</span>`).join('')}${c.body.pending ? `<span class="pill" data-tip="A change this crab is working its body toward. It should show after its next molt.">… ${esc(c.body.pending.name)}</span>` : ''}</span></div>` : ''}
+      ${c.gravid ? `<div style="grid-column:1/-1"><span>Eggs</span><span>Carrying eggs</span></div>` : ''}
       <div><span${tipAttr('Words known')}>Words known</span><span class="mono">${Object.keys(c.mind.lexicon).filter((k) => !k.startsWith('NAME:')).length}</span></div>
     </div>
     ${c.mind.thoughts?.length ? `<div class="thoughts">${c.mind.thoughts.slice(0, 3).map((t) => `<p>“${esc(t)}”</p>`).join('')}</div>` : ''}
@@ -790,6 +799,7 @@ function renderGrowth() {
   const a = chart('n', 'Cognitive capacity', (v) => v.toFixed(v < 1 ? 2 : 1));
   const b = chart('s', 'Body size (cm)', (v) => v.toFixed(1));
   el.innerHTML = `<h2>Cognitive capacity</h2><p class="muted" style="font-size:.85rem">An internal measure of how much each mind can hold. New abilities become possible as it rises, but they still have to be found.</p>${legend}${a.svg}<h2>Body size</h2>${b.svg}
+    ${(S.world.culture.discoveries ?? []).length ? `<h2>Discoveries</h2><p class="muted" style="font-size:.85rem">Everything the crabs have worked out themselves, oldest first. There is no list to finish: each one can be built on.</p><ul class="disc">${S.world.culture.discoveries.map((d) => `<li><b>${esc(d.name)}</b> <span class="muted">· day ${d.day}, ${esc(S.world.crabs.find((c) => c.id === d.by)?.name ?? '')}</span><br><span style="font-size:.85rem">${esc(d.desc ?? '')}</span></li>`).join('')}</ul>` : ''}
     <h2>Colony</h2><p>Shared words: <b class="mono">${S.world.culture.sharedWords}</b> · Original discoveries: <b class="mono">${S.world.culture.discoveries?.length ?? 0}</b> · Known places: <b class="mono">${S.world.tanks.filter((t) => t.discoveredDay !== null).length}</b> · Structures built: <b class="mono">${S.world.projects.filter((p) => p.done).length}</b></p>`;
   el.querySelectorAll('svg.chart').forEach((svg, i) => {
     const spec = [a, b][i], key = svg.dataset.key;
