@@ -142,8 +142,21 @@
     "Spike went to the water dish 5 times to drink and wet its gills.",
     "106 chirps and clicks were overheard."
    ]
+  },
+  {
+   "date": "2026-12-06",
+   "day": 11,
+   "headline": "Kyle checked out the spare shells 6 times but didn't move in. Sheladactyl spent about 6 hours tucked inside the coconut hut.",
+   "highlights": [
+    "Sheladon dug in the sand for about 1.5 hours.",
+    "Spike went to the water dish 4 times to drink and wet its gills.",
+    "93 chirps and clicks were overheard."
+   ],
+   "major": [],
+   "minds": "claude",
+   "engine": 3
   }
  ],
- "lastSimulatedDate": "2026-12-05",
- "updatedAt": "2026-12-04T16:29:47.365Z"
+ "lastSimulatedDate": "2026-12-06",
+ "updatedAt": "2026-12-05T02:55:24.364Z"
 }

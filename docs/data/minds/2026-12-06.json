@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-06",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 11. Overnight the colony stayed in its usual loose pile, with Sheladon and Spike settled close together again, as they have been most of this week. There was a lot of chirping after dark: short clicks and the longer three-beat sounds passed back and forth among all four.\n\nSheladactyl looked drier and hungrier than the others this morning. After yesterday's long dig it surfaced slowly and spent time with its antennules flicking toward the food dish. Kyle worries me a little. It seems very thirsty, and its gills must be on the dry side. I saw it hovering near the water dish edge but not committing. I've misted the tank more heavily and topped up both dishes.\n\nSheladon went back to the spare shells and tapped and rolled one with its claws, though it still didn't switch. Spike was mostly content on the moss. A quiet, ordinary day, which is what I hope for.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "shell. hollow. tap.",
+    "roll. roll.",
+    "near. warm body.",
+    "chk-chk-chk."
+   ],
+   "focus": "shell. hollow. tap.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.3,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "dry. gills tight.",
+    "smell-food. far.",
+    "sand. cool. deep.",
+    "hungry."
+   ],
+   "focus": "dry. gills tight.",
+   "intentions": {
+    "rest": 0.9,
+    "eat": 1.5,
+    "drink": 1.6,
+    "bask": 1,
+    "explore": 1,
+    "social": 1,
+    "dig": 0.8,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "moss. soft.",
+    "wet. good.",
+    "near. warm.",
+    "tk-tk."
+   ],
+   "focus": "moss. soft.",
+   "intentions": {
+    "rest": 1.1,
+    "eat": 1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "dry. dry.",
+    "water. smell. there.",
+    "gills burn.",
+    "chk. near."
+   ],
+   "focus": "water. smell. there.",
+   "intentions": {
+    "rest": 0.9,
+    "eat": 1,
+    "drink": 1.8,
+    "bask": 0.8,
+    "explore": 1,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
