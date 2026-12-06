@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-07",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 12. A quiet day in the Home Tank. Kyle went back to the spare shells again this morning, turning each one with its legs and probing the openings, and once again stayed in its whelk. It is a snug fit at 2.8 cm and I wonder if it is weighing the bigger turbo. Afterward it wandered to the food dish and ate steadily for a good while.\n\nSheladactyl came out of the coconut hut not long after the lights dimmed and went straight for the food, clearly hungry after yesterday's long stay inside. It ate with little pause, then returned to the hut's doorway and sat half in, half out.\n\nSheladon and Spike spent much of the evening near each other on the moss. Sheladon tapped at an empty shell and rolled it a little, which it seems to enjoy. Spike visited the water dish and soaked for some time. There was the usual soft chirping back and forth after dark, mostly short chk sounds. All four ended the night loosely piled near the warm end.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "shell. tap. tap.",
+    "roll. bump. roll.",
+    "warm body. near.",
+    "chk."
+   ],
+   "focus": "shell. tap.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.2,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "hungry. hungry.",
+    "smell-food. close.",
+    "eat. eat.",
+    "dark. hut. safe."
+   ],
+   "focus": "smell-food. close.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.5,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1.1,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "thirsty. water.",
+    "wet. gills. good.",
+    "moss. soft.",
+    "near. chk-chk."
+   ],
+   "focus": "wet. gills. good.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1.4,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "shell. empty. big.",
+    "tight. tight.",
+    "hungry. smell-food.",
+    "near. chk."
+   ],
+   "focus": "shell. empty. big.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.4,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.3,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
