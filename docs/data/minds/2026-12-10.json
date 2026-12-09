@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-10",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 15. A quiet day in the Home Tank. Sheladon spent most of yesterday inside the coconut hut and seemed in no hurry to leave today either. When it did come out it moved in short bursts, poking at the sand and the hut's rim, then retreating again. Spike also dug for a good while yesterday, and the shallow scrape it left near the hut is still there.\n\nSheladactyl is the one I am watching most closely. It looks thirsty and a little agitated, wandering the substrate with antennules flicking hard. The tank humidity on its side reads lower than I would like. I have topped up the freshwater dish and misted the far corner, and I will check again tonight.\n\nKyle and Spike look well fed and comfortable. Kyle remains the chattiest of the four, with plenty of short chirps traded back and forth after dark. Kyle's whelk shell looks snug against its body. I have set out a couple of slightly larger empty shells in case it wants to try them. So far it has only tapped at them.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "hut. dark. good.",
+    "sand. push. push.",
+    "water. sip.",
+    "tk-tk. near."
+   ],
+   "focus": "hut. dark. good.",
+   "intentions": {
+    "rest": 1.2,
+    "eat": 1,
+    "drink": 1.2,
+    "bask": 1,
+    "explore": 1,
+    "social": 1,
+    "dig": 1.1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "dry. dry. gills.",
+    "water. where.",
+    "smell-food. hungry.",
+    "krr. near."
+   ],
+   "focus": "water. where.",
+   "intentions": {
+    "rest": 0.9,
+    "eat": 1.3,
+    "drink": 1.6,
+    "bask": 0.8,
+    "explore": 1.1,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "sand. dig. deep.",
+    "damp. cool. good.",
+    "full. still.",
+    "chk-chk-chk. near."
+   ],
+   "focus": "sand. dig. deep.",
+   "intentions": {
+    "rest": 1.1,
+    "eat": 0.9,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1,
+    "dig": 1.3,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "shell. tight.",
+    "empty. tap. tap.",
+    "chk-chk-chk. near.",
+    "full. warm."
+   ],
+   "focus": "shell. tight.",
+   "intentions": {
+    "rest": 1,
+    "eat": 0.9,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.4,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
