@@ -1,0 +1,108 @@
+{
+ "date": "2026-12-11",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 16. A quiet, warm day in the Home Tank. All four crabs stayed hidden through most of the light hours and came out after dusk, as they have every night so far. The chirping continued: short single clicks, triple clicks and the softer double taps passed back and forth whenever two of them came near each other.\n\nKyle spent a long time at the water dish tonight. The little whelk-shelled crab looked parched and went straight to the freshwater and then the salt dish, dipping its claws and working water up to its mouth for several minutes. It still pauses now and then and tugs at the shell opening. I am keeping an eye on the shell fit, because it may soon want a larger one. I'll put out a couple of slightly bigger whelks.\n\nSpike also drank well and then went back to its favourite damp corner to dig. Sheladactyl spent the evening roaming along the glass, antennules flicking, looking more at ease now that the substrate is wetter. Sheladon, the turbo crab, shoved sand around near the hut in what looked to me like play, and chirped at whoever wandered by.\n\nHumidity is lower on the warm side than I'd like. I misted twice. Food went mostly untouched tonight; they seem full.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "warm. warm.",
+    "sand. push. tumble.",
+    "chk-chk-chk. near.",
+    "bump. shove. again.",
+    "water. sip."
+   ],
+   "focus": "sand. push. tumble.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.1,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1.2,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "wet. good.",
+    "glass. smooth. cold.",
+    "smell. smell. new?",
+    "tk-tk. near.",
+    "walk. walk."
+   ],
+   "focus": "smell. smell. new?",
+   "intentions": {
+    "rest": 0.9,
+    "eat": 1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1.3,
+    "social": 1,
+    "dig": 1,
+    "climb": 1.1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "dry gills → water.",
+    "water. drink. good.",
+    "damp corner → dig.",
+    "chk-chk-chk → near. warm.",
+    "dish smell → food."
+   ],
+   "focus": "dry gills → water.",
+   "intentions": {
+    "rest": 1,
+    "eat": 0.9,
+    "drink": 1.4,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1.3,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "thirst. thirst. dish.",
+    "dish → water. drink. drink.",
+    "shell. tight. tug.",
+    "big shell smell → ?",
+    "chk → near. good."
+   ],
+   "focus": "thirst. thirst. dish.",
+   "intentions": {
+    "rest": 1,
+    "eat": 0.9,
+    "drink": 1.7,
+    "bask": 0.9,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.4,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
