@@ -1,0 +1,106 @@
+{
+ "date": "2026-12-12",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 17. A quiet day in the Home Tank. Sheladon spent most of yesterday tucked in the coconut hut and seemed in no hurry to leave this morning; it came out after dark, shoved at Spike a little, and settled near the others. Spike had dug in the sand for a couple of hours yesterday, and today it looked dry. Its gills likely need it. It made straight for the water dish once the lights dimmed.\n\nKyle is well watered and was the most sociable of the four, wandering between the others and chirping at each. Sheladactyl spent a long stretch feeling along the glass and the edge of the food dish with its antennules flicking, slow to commit and then quick to move on.\n\nThe chirping (the short ticks, the rattling chk, the low krr) went back and forth all evening as usual. I still can't say what any of it means, if anything, but they clearly answer each other. No molts, no shell swaps. Everyone accounted for.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "dark. round. safe.",
+    "warm. still.",
+    "tk-tk. near.",
+    "shove. bump. again."
+   ],
+   "focus": "dark. round. safe.",
+   "intentions": {
+    "rest": 1.2,
+    "eat": 1,
+    "drink": 1.2,
+    "bask": 1,
+    "explore": 0.9,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "smell. food. near.",
+    "glass. cold. edge.",
+    "flick. flick. smell.",
+    "tk-tk. warm."
+   ],
+   "focus": "smell. food. near.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.3,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1.2,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "gills dry → dish.",
+    "sand dig → dry.",
+    "water. drink. drink.",
+    "hungry → food smell.",
+    "tk-tk → near. good."
+   ],
+   "focus": "gills dry → dish.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.4,
+    "drink": 1.7,
+    "bask": 0.9,
+    "explore": 1,
+    "social": 1,
+    "dig": 0.7,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "wet. good. full.",
+    "chk-chk-chk → answer.",
+    "krr → near. others.",
+    "food smell → dish.",
+    "shell. tight?"
+   ],
+   "focus": "chk-chk-chk → answer.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.2,
+    "drink": 0.8,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.4,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
