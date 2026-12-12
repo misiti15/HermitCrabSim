@@ -236,8 +236,23 @@
    "major": [],
    "minds": "claude",
    "engine": 3
+  },
+  {
+   "date": "2026-12-13",
+   "day": 18,
+   "headline": "Sheladactyl's mind has shifted: now associative.",
+   "highlights": [
+    "Spike spent about 10.5 hours tucked inside the coconut hut.",
+    "Sheladactyl dug in the sand for about 2.5 hours.",
+    "Sheladon checked out the spare shells 5 times but didn't move in."
+   ],
+   "major": [
+    "Sheladactyl's mind has shifted: now associative."
+   ],
+   "minds": "claude",
+   "engine": 3
   }
  ],
- "lastSimulatedDate": "2026-12-12",
- "updatedAt": "2026-12-11T10:55:07.674Z"
+ "lastSimulatedDate": "2026-12-13",
+ "updatedAt": "2026-12-12T11:08:37.922Z"
 }
