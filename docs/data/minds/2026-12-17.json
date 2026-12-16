@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-17",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 22. A quiet, steady day in the Home Tank. Kyle's digging yesterday left a low trench near the back corner, and this morning the sand there was still visibly damp. Sheladactyl spent a good while at the water dish after lights-on. Its gills had looked a bit dry, and it lingered with its antennules dipped near the surface longer than the others.\n\nSheladon went back to the spare shells again, rolling one over with its legs and probing the opening, but it stayed in its turbo. It also seemed more playful than usual, clambering over the edge of the hide and tumbling off twice. Spike was well fed and damp and kept mostly to the hut, coming out briefly after dark.\n\nThe chirping was frequent tonight, mostly short chk sounds and a few krr. Kyle chirped at nearly everyone and ended up piled with Sheladon again, as it has most nights lately. No molts, no fights beyond a brief shove at the food dish.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "shell. roll. empty.",
+    "smell. inside. no.",
+    "climb. fall. again.",
+    "krr. near. warm."
+   ],
+   "focus": "shell. roll. empty.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1,
+    "dig": 1,
+    "climb": 1.2,
+    "shell": 1.3,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "gills dry → dish → drink.",
+    "water → gills cool → better.",
+    "damp trench → smell → go there.",
+    "chk → other near → stay."
+   ],
+   "focus": "gills dry → dish.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.1,
+    "drink": 1.5,
+    "bask": 1,
+    "explore": 1.1,
+    "social": 1,
+    "dig": 1.2,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "full → hut → rest.",
+    "gills wet → good.",
+    "dark → out → little walk.",
+    "tk-tk → other → close."
+   ],
+   "focus": "full → hut → rest.",
+   "intentions": {
+    "rest": 1.2,
+    "eat": 0.9,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "dug sand → cool → good.",
+    "chk → other answers → go near.",
+    "dish → shove → back off.",
+    "piled → warm → stay."
+   ],
+   "focus": "chk → other answers.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.3,
+    "dig": 1.2,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
