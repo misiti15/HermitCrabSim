@@ -1,0 +1,107 @@
+{
+ "date": "2026-12-18",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 23. All four crabs are in the Home Tank and doing well. Humidity is holding high and the warm end stays at temperature. Sheladactyl is the one to watch today. Its hunger is high, and it spent a long stretch at dusk working its antennules over the food dish area, flicking constantly. It was restless and a little edgy, moving off quickly whenever another crab came close.\n\nSheladon, whose behavior seemed to shift yesterday, is fed and calm. It spent part of the evening rolling an empty shell around near the hide and repeatedly climbing the cork bark and tumbling off. It looks almost like play. Its chirping exchanges with the others continued, mostly short 'krr' sounds.\n\nSpike and Kyle are well watered and settled. Spike mostly stayed in or near the hut. Kyle was the most vocal of the group again, answering nearly every chirp and moving toward whoever replied. At lights-out the crabs drifted into a loose pile near the damp substrate. I'll make sure the dish is well stocked tonight for Sheladactyl.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "full. good.",
+    "shell. push. roll.",
+    "bark. up. fall. up.",
+    "krr → other → krr back.",
+    "near one. warm."
+   ],
+   "focus": "shell. push. roll.",
+   "intentions": {
+    "rest": 1,
+    "eat": 0.9,
+    "drink": 1.2,
+    "bask": 1,
+    "explore": 1.1,
+    "social": 1,
+    "dig": 1,
+    "climb": 1.3,
+    "shell": 1.2,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "empty. empty inside.",
+    "smell → dish → go.",
+    "other near dish → back. wait.",
+    "antennules flick. food smell. there.",
+    "chk → near → but hungry."
+   ],
+   "focus": "smell → dish → go.",
+   "intentions": {
+    "rest": 0.8,
+    "eat": 1.8,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1.2,
+    "social": 0.9,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "gills wet → good.",
+    "hut → dark → stay.",
+    "tk-tk → other → close.",
+    "little walk → back."
+   ],
+   "focus": "hut → dark → stay.",
+   "intentions": {
+    "rest": 1.2,
+    "eat": 1,
+    "drink": 0.9,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "chk → answer → go near.",
+    "chk-chk-chk → more answer.",
+    "damp sand → good.",
+    "piled → warm → stay.",
+    "dish → others → wait. no."
+   ],
+   "focus": "chk → answer → go near.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 0.9,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.3,
+    "dig": 1.1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
