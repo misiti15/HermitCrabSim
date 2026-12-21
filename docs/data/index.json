@@ -344,8 +344,36 @@
    "major": [],
    "minds": "claude",
    "engine": 3
+  },
+  {
+   "date": "2026-12-21",
+   "day": 26,
+   "headline": "Spike: Meaningful chirps. A first for the colony.",
+   "highlights": [
+    "Spike checked out the spare shells 4 times but didn't move in.",
+    "Sheladactyl spent about 11.5 hours tucked inside the coconut hut.",
+    "Kyle dug in the sand for about an hour."
+   ],
+   "major": [
+    "Spike: Meaningful chirps. A first for the colony."
+   ],
+   "minds": "claude",
+   "engine": 3
+  },
+  {
+   "date": "2026-12-22",
+   "day": 27,
+   "headline": "Sheladon spent about 12 hours tucked inside the coconut hut. Kyle checked out the spare shells 3 times but didn't move in.",
+   "highlights": [
+    "Spike dug in the sand for about an hour.",
+    "Sheladactyl soaked up the heat lamp for about 2 hours.",
+    "123 chirps and clicks were overheard."
+   ],
+   "major": [],
+   "minds": "claude",
+   "engine": 3
   }
  ],
- "lastSimulatedDate": "2026-12-20",
- "updatedAt": "2026-12-19T23:52:47.306Z"
+ "lastSimulatedDate": "2026-12-22",
+ "updatedAt": "2026-12-21T00:24:23.818Z"
 }
