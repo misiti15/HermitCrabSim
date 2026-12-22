@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-23",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 28. A quiet, humid day in the Home Tank. Sheladon again favored the coconut hut, wedging in for long stretches, then emerging after dark to bump and roll its turbo shell against the others in what still looks to me like play. Kyle made another round of the spare shells, tapping the apertures with its antennae but, as before, not switching.\n\nSpike was the most vocal. The low drawn-out 'krrrr' and the quick 'skt-skt' keep turning up in the same situations, often right before the others pull in or retreat toward the hut. I'm cautious about reading too much into it, but Kyle in particular seems to answer and move when Spike calls.\n\nSheladactyl looked hungrier than the rest and spent the early evening at the food dish and the water bowl before joining the pile. By lights-out all four were clustered near the hut, legs overlapping, the usual soft chirps passing back and forth.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "hut. dark. tight. good.",
+    "bump other shell. roll. bump.",
+    "chk-chk-chk → other → chk back.",
+    "wet air on gills. stay."
+   ],
+   "focus": "hut. dark. bump.",
+   "intentions": {
+    "rest": 1.2,
+    "eat": 0.9,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "empty inside. smell.",
+    "dish → eat. more.",
+    "water bowl. drink. throat wet.",
+    "krrrr → stop. still. then go."
+   ],
+   "focus": "dish → eat.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.3,
+    "drink": 1.2,
+    "bask": 1,
+    "explore": 1.1,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "krrrr → other pulls in.",
+    "skt-skt → other goes dark place.",
+    "tk → other turns. comes.",
+    "prr. warm. pile."
+   ],
+   "focus": "krrrr → other pulls in.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 0.9,
+    "social": 1.3,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "empty shell. tap. smell. no.",
+    "other shell. tap. no.",
+    "skt-skt → hut. go.",
+    "other. other. pile. warm."
+   ],
+   "focus": "empty shell. tap.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1.1,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.3,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
