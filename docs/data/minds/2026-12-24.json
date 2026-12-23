@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-24",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 29. A quiet, settled day in the Home Tank. Humidity held high and the lamps kept the warm side comfortable. Spike had eaten and drunk well and spent much of the evening resting near the coconut hut, sometimes giving a soft purring stridulation when another crab came close. The others seemed to answer it, or at least to drift toward it.\n\nKyle went back to the sand where it dug yesterday and worked at it again in short bursts, pausing to tap at the others' shells as they passed. Sheladactyl was the most food-driven tonight. It made two separate trips to the dish and lingered at the water bowl.\n\nSheladon was playful as usual, bumping and rolling against shells. By late night all four had loosely gathered by the hut. There was a lot of back-and-forth clicking that I can't interpret, but the exchanges seem quick and reciprocal, as though each sound gets an answer.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "tk-tk → other. tk-tk back.",
+    "bump shell. roll. bump again.",
+    "wet air. gills good.",
+    "other near. pile. stay."
+   ],
+   "focus": "tk-tk → back.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "empty inside. dish smell.",
+    "dish → eat. eat.",
+    "throat dry → water bowl.",
+    "chk-chk-chk → other turns."
+   ],
+   "focus": "dish. water.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.3,
+    "drink": 1.3,
+    "bask": 1,
+    "explore": 1,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "full. wet. warm.",
+    "prr → other comes close.",
+    "tk → other turns.",
+    "hut dark. pile. good."
+   ],
+   "focus": "prr → other comes.",
+   "intentions": {
+    "rest": 1.2,
+    "eat": 0.9,
+    "drink": 0.9,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "sand. push. push. cool under.",
+    "other shell. tap. tk-tk.",
+    "tk-tk → tk-tk back.",
+    "empty inside → dish."
+   ],
+   "focus": "sand. dig.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.2,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1.2,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
