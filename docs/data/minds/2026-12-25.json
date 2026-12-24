@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-25",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 30. A quiet, settled day in the Home Tank. Sheladon again spent most of the daylight hours inside the coconut hut and emerged after dark in good condition; humidity is holding high and the lamps are keeping the warm end where it should be.\n\nKyle returned to the same corner of substrate he worked yesterday and dug for a good stretch, backing in and out with sand on his whelk. Spike was noticeably more active at the food dish than the others this evening, and I heard a short double chirp from him near it before he started eating. I am still cautious about reading meaning into these sounds, but it has happened several times now.\n\nThe four continue to rotate sleeping partners at night with no fighting that I could see. Sheladactyl spent some time at the water bowl and, as usual, poked into more corners than anyone else, though she backs off quickly if anyone comes near. Sheladon had a brief shell-bumping bout with Kyle that looked more like play than a contest.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "hut. dark. long still. good.",
+    "night → out.",
+    "bump shell. bump back. roll.",
+    "tk-tk → other. stay near."
+   ],
+   "focus": "bump. near other.",
+   "intentions": {
+    "rest": 1.1,
+    "eat": 0.9,
+    "drink": 0.9,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "throat dry → water bowl.",
+    "new smell. corner. poke.",
+    "other comes → back away.",
+    "chk-chk-chk → other turns."
+   ],
+   "focus": "corner smell.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1.2,
+    "bask": 1,
+    "explore": 1.2,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "empty inside. dish smell.",
+    "chk-chk → dish. eat.",
+    "krrrr → other hides.",
+    "pile. dark. good."
+   ],
+   "focus": "chk-chk → dish.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.4,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "same sand. push. push.",
+    "cool under. damp. good.",
+    "other shell. tap. tk-tk.",
+    "chk-chk-chk → other turns."
+   ],
+   "focus": "sand. cool under.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.1,
+    "dig": 1.2,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
