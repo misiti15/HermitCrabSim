@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-28",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 33. A quiet, humid day in the Home Tank. Yesterday's pattern held: Sheladactyl went back to the cool back corner and worked the sand for a good while, and Kyle spent most of the daylight hours wedged inside the coconut hut, coming out only after the lamps dimmed.\n\nSheladon looked thirsty. It went to the water dish early in the evening and stayed there for some time with its antennules flicking over the rim. Spike was out of its shell's way and lingered near the empty shell again, tapping it with a walking leg, though it never tried it on.\n\nThere was plenty of chirping after dark: short clicks between all four, and a few of Spike's longer rattling calls. More than once another crab pulled in after one of those. By midnight three of them were loosely piled near the hut, and Sheladon joined them later.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "throat dry. dry.",
+    "dish. wet. good.",
+    "tk-tk → other chk.",
+    "bump other. push. bump back.",
+    "pile. warm."
+   ],
+   "focus": "water dish.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1.5,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "corner. sand cool.",
+    "dig. dig. deeper.",
+    "krrrr → in shell. wait.",
+    "belly empty. food smell."
+   ],
+   "focus": "corner. dig.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.3,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1,
+    "dig": 1.3,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "empty shell. tap.",
+    "smell inside. not mine.",
+    "krrrr → others still.",
+    "prr. warm. pile."
+   ],
+   "focus": "empty shell. pile.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.3,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "hut. dark. safe.",
+    "light gone → out.",
+    "other near. chk.",
+    "krrrr → back to hut."
+   ],
+   "focus": "hut. other near.",
+   "intentions": {
+    "rest": 1.2,
+    "eat": 1,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
