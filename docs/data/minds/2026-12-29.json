@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-29",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 34. A quiet day in the Home Tank. Sheladon looked noticeably hungry this evening — it spent a long stretch hovering near the food dish once the lights dimmed, and it went back to the spare shells again, tapping and probing the openings without committing. That makes five or so inspections in two days. I suspect the turbo is fine for now, but something about those empties keeps drawing it back.\n\nKyle was back in the sand, though not as long as yesterday. Sheladactyl seems to have caught the digging habit too, working in its favorite corner. Spike was the chattiest again — several sharp 'krrrr' and 'skt-skt' chirps aimed at the others, and I noticed Sheladon pulled in briefly after one of them. I can't say yet what Spike means by them, but the others do seem to react.\n\nBy late night three of them had piled loosely near the hut, Kyle in the middle as usual. Humidity is holding well. I'll make sure the food dish is fuller tomorrow; Sheladon in particular needs it.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "belly empty. empty.",
+    "food smell → dish.",
+    "shell. tap. inside dark.",
+    "krrrr → pull in.",
+    "other warm. stay."
+   ],
+   "focus": "food dish.",
+   "intentions": {
+    "rest": 0.9,
+    "eat": 1.7,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1,
+    "dig": 0.9,
+    "climb": 1,
+    "shell": 1.2,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "full. heavy. good.",
+    "corner. sand. dig.",
+    "chk → other near.",
+    "new smell. look."
+   ],
+   "focus": "corner sand.",
+   "intentions": {
+    "rest": 1,
+    "eat": 0.8,
+    "drink": 0.9,
+    "bask": 1,
+    "explore": 1.2,
+    "social": 1,
+    "dig": 1.3,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "krrrr → other goes in.",
+    "skt-skt. hide. hide.",
+    "pile. warm. prr.",
+    "tk → tk back."
+   ],
+   "focus": "chirp. pile.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 0.9,
+    "social": 1.3,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "sand. dig. cool down.",
+    "hut. dark. safe.",
+    "other near. chk-chk-chk.",
+    "light gone → food."
+   ],
+   "focus": "hut. others.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1,
+    "social": 1.3,
+    "dig": 1.2,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}

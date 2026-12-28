@@ -450,8 +450,21 @@
    "major": [],
    "minds": "claude",
    "engine": 3
+  },
+  {
+   "date": "2026-12-29",
+   "day": 34,
+   "headline": "Sheladactyl dug in the sand for about 2.5 hours. Spike spent about 11 hours tucked inside the coconut hut.",
+   "highlights": [
+    "Sheladon checked out the spare shells 7 times but didn't move in.",
+    "Kyle went to the water dish 4 times to drink and wet its gills.",
+    "122 chirps and clicks were overheard."
+   ],
+   "major": [],
+   "minds": "claude",
+   "engine": 3
   }
  ],
- "lastSimulatedDate": "2026-12-28",
- "updatedAt": "2026-12-27T00:50:49.562Z"
+ "lastSimulatedDate": "2026-12-29",
+ "updatedAt": "2026-12-28T01:06:47.610Z"
 }
