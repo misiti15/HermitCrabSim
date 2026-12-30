@@ -476,8 +476,23 @@
    "major": [],
    "minds": "claude",
    "engine": 3
+  },
+  {
+   "date": "2026-12-31",
+   "day": 36,
+   "headline": "Kyle: Scent mapping. A first for the colony.",
+   "highlights": [
+    "Kyle dug in the sand for about 3.5 hours.",
+    "Spike checked out the spare shells 5 times but didn't move in.",
+    "Sheladactyl spent about 9.5 hours tucked inside the coconut hut."
+   ],
+   "major": [
+    "Kyle: Scent mapping. A first for the colony."
+   ],
+   "minds": "claude",
+   "engine": 3
   }
  ],
- "lastSimulatedDate": "2026-12-30",
- "updatedAt": "2026-12-29T03:43:06.088Z"
+ "lastSimulatedDate": "2026-12-31",
+ "updatedAt": "2026-12-30T01:52:56.167Z"
 }
