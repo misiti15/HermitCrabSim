@@ -1,0 +1,108 @@
+{
+ "date": "2027-01-02",
+ "source": "claude",
+ "model": "claude-opus-5-5",
+ "journal": "Day 38. A quiet, humid day in the Home Tank. Sheladon again spent long stretches tucked into the coconut hut. It came out once around dusk and went straight to the water dish. Its thirst looked overdue, and it stayed dipping for a good while before wandering back.\n\nSheladactyl went back to the spare shells. It reached inside the larger one with its walking legs and antennae, turned it over once, and then left it where it was. It has done this several times now without switching. Its babylon shell still seems to fit, so perhaps it is only keeping track of what is there.\n\nSpike was the most active feeder tonight and worked steadily at the food dish. It gave its long 'krrrr' chirp a few more times, usually when another crab came near, and the others paused when they heard it. Kyle moved around the tank in a slow loop with its antennules flicking, stopping at the food, the water and the damp corner as if checking each one, then settled into the pile with the others.\n\nNo molts, no fights, no shell changes. They piled together under the hut overhang through the warm hours, as they usually do.",
+ "crabs": {
+  "sheladon": {
+   "thoughts": [
+    "dark. round wall. safe.",
+    "dry inside. water.",
+    "dish. dip. dip. good.",
+    "krrrr → still.",
+    "other near. push. stay."
+   ],
+   "focus": "water.",
+   "intentions": {
+    "rest": 1.1,
+    "eat": 0.9,
+    "drink": 1.5,
+    "bask": 1,
+    "explore": 0.9,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "sheladactyl": {
+   "thoughts": [
+    "empty shell. again.",
+    "smell. feel inside. roomy.",
+    "own shell. fits.",
+    "tk-tk → tk-tk.",
+    "shell stays. come back."
+   ],
+   "focus": "spare shells.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.1,
+    "drink": 1.1,
+    "bask": 1,
+    "explore": 1.2,
+    "social": 1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1.3,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "spike": {
+   "thoughts": [
+    "belly empty. food smell.",
+    "eat. eat. more.",
+    "other close → krrrr.",
+    "others still. good.",
+    "full. pile. warm."
+   ],
+   "focus": "food.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1.4,
+    "drink": 1,
+    "bask": 1,
+    "explore": 0.9,
+    "social": 1.1,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  },
+  "kyle": {
+   "thoughts": [
+    "food smell, there. same.",
+    "water smell, there.",
+    "damp corner. cool.",
+    "smells, round again.",
+    "others. pile. close."
+   ],
+   "focus": "smells. where.",
+   "intentions": {
+    "rest": 1,
+    "eat": 1,
+    "drink": 1,
+    "bask": 1,
+    "explore": 1.2,
+    "social": 1.2,
+    "dig": 1,
+    "climb": 1,
+    "shell": 1,
+    "build": 1,
+    "cross": 1,
+    "watch": 1
+   },
+   "idea": null
+  }
+ }
+}
